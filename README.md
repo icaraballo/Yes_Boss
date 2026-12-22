@@ -1,6 +1,6 @@
-# Juego de Teams (nombre provisional)
+# Yes, boss?
 
-Juego de oficina tipo chat de Teams: los jefes te escriben y eliges entre 4 respuestas para ascender de becario a CEO. Equilibra **mérito** y **peloteo** (barras ocultas) y aprende qué le gusta a cada jefe.
+Juego de humor en forma de chat del trabajo: los jefes te escriben y eliges entre 4 respuestas para ascender de becario a CEO. Equilibra **mérito** y **peloteo** (barras ocultas) y aprende qué le gusta a cada jefe.
 
 ## Jugar
 
@@ -14,7 +14,6 @@ src/game.js             Lógica: escalera, puntuación, ramas, fin de día
 src/data.js             GENERADO a partir de data/*.csv (no editar a mano)
 data/*.csv              Banco de frases: situaciones, respuestas, personajes, réplicas por jefe
 tools/build_data.py     Convierte los CSV en src/data.js y avisa de errores
-tareas/                 Documentos de diseño y pendientes
 ```
 
 ## Editar las frases
