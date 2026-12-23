@@ -30,9 +30,9 @@ function avatar(n){return `<div class="av" style="background:${(D.personajes[n]|
 function add(html){const f=$("feed");f.insertAdjacentHTML("beforeend",html);while(f.children.length>60)f.firstElementChild.remove();f.scrollTop=f.scrollHeight;return f.lastElementChild}
 function sys(t,cls=""){add(`<div class="sys ${cls}">${esc(t)}</div>`)}
 function burbuja(n,t){return add(`<div class="msg">${avatar(n)}<div><div class="who">${esc(n)}</div><div class="bub">${esc(t)}</div></div></div>`)}
-function cabecera(n){
+function cabecera(n,rol=D.personajes[n].rol){
   $("hav").outerHTML=avatar(n).replace('class="av"','class="av" id="hav"');
-  $("hname").textContent=n;$("hrole").textContent=D.personajes[n].rol;
+  $("hname").textContent=n;$("hrole").textContent=rol;
 }
 async function escribe(n,t,ms){
   $("typing").textContent=`${n} está escribiendo…`;
@@ -69,7 +69,7 @@ function pintaBarra(n){
 async function turno(){
   const s=Motor.siguiente(st);
   if(s.tipo==="dia")return dia(s);
-  cabecera(s.quien);
+  cabecera(s.quien,s.rol);
   await escribe(s.quien,s.texto,s.segundos?450:600+Math.random()*500);
   const r=await elige(s);
   await contesta(s,r);

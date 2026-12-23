@@ -11,8 +11,10 @@ const POR_DIA=8;                          // mensajes por día
 const MAX_AVISOS=3;
 const TOPE_BARRA=10;                      // lo máximo que cabe en la barra de un duelo
 const VUELVE=.3;                          // probabilidad de que salga algo que depende de lo que contestaste
+const DEL_CARGO=.4;                     // probabilidad de que salga algo sin estrenar de lo más alto a lo que has llegado
 const SE_PASA=.35;                       // probabilidad de que cada persona «de paso» aparezca en una partida
-const SORTEO=["toca_dani","toca_raquel"]; // en cada partida toca una de estas dos historias
+// De cada pareja de historias, en cada partida toca una.
+const SORTEO=[["toca_dani","toca_raquel"],["toca_julian","toca_tarta"]];
 const DIA_INVISIBLE=20;                   // si al acabar este día no eres CEO, final «invisible»
 const SEMANA=["lunes","martes","miércoles","jueves","viernes"];
 
@@ -22,14 +24,15 @@ const diaSemana=st=>SEMANA[(st.dia-1)%5];
 
 function nuevaPartida(){
   const st={rango:0,escalon:0,m:0,p:0,avisos:0,mensajes:0,hoy:0,dia:1,hoyM:0,hoyP:0,
-    usos:{},ultimas:[],ultimoJefe:null,recuerdos:[azar(SORTEO)],agenda:[],duelo:null,
+    usos:{},ultimas:[],ultimoJefe:null,recuerdos:SORTEO.map(azar),agenda:[],duelo:null,
     tipos:{},peor:null,fin:null,
     ausentes:Object.keys(D.personajes).filter(n=>D.personajes[n].dePaso&&Math.random()>=SE_PASA)};
-  // Las historias de clase «inicio» empiezan siempre el primer día, tras un par de mensajes.
-  for(const s of Object.values(D.situaciones))if(s.clase==="inicio")st.agenda.push({id:s.id,dia:1,tras:2});
-  // El primer día siempre te cuentan un detalle de alguien: hay que acordarse cuando esa persona escriba.
-  const detalles=Object.values(D.situaciones).filter(s=>s.clase==="detalle");
-  if(detalles.length)st.agenda.push({id:azar(detalles).id,dia:1,tras:5});
+  // Las historias de clase «inicio» empiezan el primer día, tras un par de mensajes y separadas entre sí.
+  let tras=2;
+  for(const s of Object.values(D.situaciones))if(s.clase==="inicio"&&cumple(st,s)){st.agenda.push({id:s.id,dia:1,tras});tras+=2}
+  // Dos detalles seguros por partida, el primero el primer día: hay que acordarse cuando esa persona escriba.
+  const detalles=baraja(Object.values(D.situaciones).filter(s=>s.clase==="detalle"));
+  detalles.slice(0,2).forEach((s,i)=>st.agenda.push({id:s.id,dia:1+i,tras:6-3*i}));
   return st;
 }
 
@@ -46,6 +49,8 @@ function sortea(st){
   const delPasado=posibles.filter(s=>s.unaVez&&s.si.some(c=>st.recuerdos.includes(c)));
   if(delPasado.length&&Math.random()<VUELVE)return azar(delPasado);
   const usos=s=>st.usos[s.id]||0;
+  const nuevas=posibles.filter(s=>!usos(s)&&s.quien!==st.ultimoJefe),alto=Math.max(0,...nuevas.map(s=>s.rango));
+  if(alto&&Math.random()<DEL_CARGO)return azar(nuevas.filter(s=>s.rango===alto));
   const menos=Math.min(...posibles.map(usos));
   const porJefe={};
   for(const s of posibles)if(usos(s)===menos)(porJefe[s.quien]=porJefe[s.quien]||[]).push(s);
@@ -74,10 +79,15 @@ function mensaje(st,s,quien,dicho){
   st.usos[s.id]=(st.usos[s.id]||0)+1;
   if(!s.clase){st.ultimas.push(s.id);if(st.ultimas.length>8)st.ultimas.shift()}
   st.ultimoJefe=quien;
-  return {tipo:"mensaje",quien,texto:azar(s.variantes.filter(t=>t!==dicho)),
-    opciones:baraja(s.respuestas).slice(0,4).map(r=>valora(r,quien)),
+  const {luego,rol}=D.personajes[quien];
+  return {tipo:"mensaje",quien,rol:luego&&st.recuerdos.includes(luego.si)?luego.rol:rol,texto:azar(s.variantes.filter(t=>t!==dicho)),
+    opciones:baraja(s.respuestas).slice(0,4).map(r=>repite(st,r)?{...valora(r,quien),m:-1,p:0,total:-1,reaccion:"😐",replica:st.duelo.reglas.repetida}:valora(r,quien)),
     segundos:st.duelo?st.duelo.reglas.segundos:0};
 }
+
+// En el duelo de Victoria cada palabra vacía solo vale una vez.
+const palabra=(st,r)=>st.duelo&&st.duelo.reglas.palabras.find(p=>r.texto.toLowerCase().includes(p));
+const repite=(st,r)=>{const p=palabra(st,r);return !!p&&st.duelo.dichas.includes(p)};
 
 // Lo que vale una respuesta para quien la recibe.
 function valora(r,quien){
@@ -92,7 +102,7 @@ function valora(r,quien){
 // Aplica la respuesta (null si se ha acabado el tiempo en un duelo) y devuelve lo que ocurre.
 function responde(st,msg,r){
   const hechos=[];
-  if(st.duelo){if(r)apunta(st,msg,r);respondeDuelo(st,r,hechos);return hechos}
+  if(st.duelo){if(r){apunta(st,msg,r);const p=palabra(st,r);if(p)st.duelo.dichas.push(p)}respondeDuelo(st,r,hechos);return hechos}
   st.m+=r.m;st.p+=r.p;st.hoyM+=r.m;st.hoyP+=r.p;st.mensajes++;st.hoy++;
   st.tipos[r.tipo]=(st.tipos[r.tipo]||0)+1;
   if(!st.peor||r.total<st.peor.total)st.peor={total:r.total,texto:r.texto,quien:msg.quien};
@@ -123,7 +133,7 @@ function mueve(st,delta,hechos){
   const duelos=D.duelos.filter(d=>d.para===st.rango+1);
   if(!duelos.length)return asciende(st,hechos);
   const reglas=azar(duelos);
-  st.duelo={reglas,rondas:reglas.rondas,ronda:0,aciertos:0,barra:reglas.barra};
+  st.duelo={reglas,rondas:reglas.rondas,ronda:0,aciertos:0,barra:reglas.barra,dichas:[]};
   hechos.push({tipo:"duelo",quien:reglas.jefe,texto:reglas.entrada,rondas:reglas.rondas.length,aciertos:reglas.aciertos,barra:reglas.barra});
 }
 
@@ -152,6 +162,7 @@ function respondeDuelo(st,r,hechos){
 
 function asciende(st,hechos){
   st.rango++;st.escalon=0;
+  st.recuerdos.push("soy_"+D.rangos[st.rango].toLowerCase());
   hechos.push({tipo:"ascenso",rango:st.rango});
   if(!ESCALONES[st.rango]){
     // Depende de cómo has contestado más veces.

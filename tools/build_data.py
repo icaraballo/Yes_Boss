@@ -18,8 +18,8 @@ OUT = ROOT / "src" / "data.js"
 RANGOS = ["Becario", "Junior", "Senior", "Responsable", "Director", "CEO"]
 TIPOS = {"Profesional", "Pelota", "Mixto", "Neutro", "Borde"}
 CLASES = {"", "detalle", "inicio", "seguimiento", "duelo"}
-# Cada partida sortea una de estas historias (motor.js, SORTEO).
-SORTEO = {"toca_dani", "toca_raquel"}
+# Lo que recuerda el motor por su cuenta: las historias que toca sortear (SORTEO) y el rango alcanzado.
+DEL_MOTOR = {"toca_dani", "toca_raquel", "toca_julian", "toca_tarta"} | {f"soy_{r.lower()}" for r in RANGOS[1:]}
 DIAS = {"lunes", "martes", "miércoles", "jueves", "viernes"}
 
 # Reacción que se ve según el ánimo del jefe (columna «Ánimo» de por_jefe.csv).
@@ -32,6 +32,7 @@ COLORES = {
     "Maite": "#a34a28", "Patricia": "#4b7fa3", "Borja": "#3f9152", "Repartidor": "#7a5a3a", "Becario nuevo": "#8b8f3a",
     "Mari Tere": "#b0578d", "Charo": "#b4632d", "Toni": "#46708f", "Dani": "#5f8f7a",
     "Raquel": "#a83a5c", "Paco": "#76683a", "Técnico": "#5c6470",
+    "Julián": "#356a8a", "Nuria": "#9a5f86", "Victoria": "#5a4fa0", "Candidato": "#3d7f6f",
 }
 
 errores = []
@@ -65,10 +66,15 @@ def main():
             "rol": p["Rol"], "xm": num(p["x Mérito"]), "xp": num(p["x Peloteo"]),
             "color": COLORES.get(p["Personaje"], "#6b6b80"), "reacciona": p["Reacciona"] != "no",
             "dePaso": p["De paso"] == "sí",
+            "luego": dict(zip(("si", "rol"), p["Luego"].split(": ", 1))) if p["Luego"] else None,
         }
 
     respuestas = leer("respuestas.csv")
     recuerdos = {f for r in respuestas for f in r["Recuerda"].split()}
+
+    for n, p in personajes.items():
+        if p["luego"] and p["luego"]["si"] not in recuerdos:
+            errores.append(f"{n}: ninguna respuesta recuerda '{p['luego']['si']}'")
 
     situaciones = {}
     for s in leer("situaciones.csv"):
@@ -83,7 +89,7 @@ def main():
         if s["Quién escribe"] != "Cualquiera" and s["Quién escribe"] not in personajes:
             errores.append(f"{i}: personaje desconocido '{s['Quién escribe']}'")
         for c in s["Si"].split():
-            if c not in DIAS | SORTEO and c.lstrip("!") not in recuerdos:
+            if c not in DIAS | DEL_MOTOR and c.lstrip("!") not in recuerdos:
                 errores.append(f"{i}: ninguna respuesta recuerda '{c}'")
         variantes = [s[f"Variante {n}"] for n in (1, 2, 3)]
         if not all(variantes):
@@ -157,7 +163,8 @@ def main():
         barra, cae = num(d["Barra"]), [num(n) for n in d["Cae"].split()]
         if bool(barra) != bool(cae) or (cae and len(cae) != len(rondas)):
             errores.append(f"duelos.csv, {d['Jefe']}: «Cae» necesita un número por ronda ({len(rondas)})")
-        duelos.append({"barra": barra, "cae": cae, "jefe": d["Jefe"], "para": RANGOS.index(d["Para"]), "segundos": int(d["Segundos"] or 0),
+        duelos.append({"barra": barra, "cae": cae, "palabras": d["Palabras"].split(), "repetida": d["Repetida"],
+                       "jefe": d["Jefe"], "para": RANGOS.index(d["Para"]), "segundos": int(d["Segundos"] or 0),
                        "aciertos": int(d["Aciertos"]), "entrada": d["Entrada"], "victoria": d["Victoria"],
                        "derrota": d["Derrota"], "rondas": rondas})
 
