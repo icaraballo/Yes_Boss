@@ -26,10 +26,10 @@ tools/simular.js        Juega miles de partidas para medir el equilibrio
 
 | Archivo | Qué es | Columnas que hay que conocer |
 |---|---|---|
-| `personajes.csv` | Quién es cada uno | `Reacciona`: «no» si nunca pone emojis (Fernando) |
+| `personajes.csv` | Quién es cada uno | `Reacciona`: «no» si nunca pone emojis (Fernando). `De paso`: «sí» si solo sale en una de cada tres partidas |
 | `situaciones.csv` | Lo que te escriben, en 3 variantes | `Rango`: desde cuál sale. `Clase`: vacía, `inicio` (historia que empieza siempre el primer día), `seguimiento` (solo llega desde otra) o `duelo`. `Si`: condiciones, p. ej. `viernes` o `croquetas`; con `!` delante, lo contrario. `Una vez`: «sí» si sale una sola vez por partida |
 | `respuestas.csv` | Lo que contestas | `Lleva a`: `G02` (ahora) o `G21@1` (al día siguiente). `Recuerda`: palabra que se queda en la memoria y se usa en `Si`. `Aviso`: «sí» si cuesta un aviso. `Final`: acaba la partida con ese final |
 | `por_jefe.csv` | Cómo se toma cada jefe las situaciones de «Cualquiera» | `Ánimo`: 2 encantado, 1 bien, 0 le da igual, -1 mal, -2 fatal, -3 aviso de RRHH. Decide el emoji y hacia dónde puntúa |
-| `duelos.csv` | Los duelos para ascender | `Para`: rango que se gana. `Segundos`: 0 = sin reloj |
+| `duelos.csv` | Los duelos para ascender | `Para`: rango que se gana. `Segundos`: 0 = sin reloj. `Barra` y `Cae`: solo en los duelos con barra (Sonia). Empieza en `Barra` y baja en cada ronda lo que diga `Cae`; cada respuesta la mueve lo que ponga en `Peloteo` |
 | `avisos.csv` | Lo que escribe Marta al dar un aviso | `{jefe}` se cambia por el nombre |
 | `finales.csv` | Finales y cartas de despido | `Jefe`: si lo tiene, es la carta de ese jefe |

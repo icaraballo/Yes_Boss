@@ -1,6 +1,6 @@
 // La pantalla: pinta lo que dice el motor (src/motor.js) y le pasa lo que elige el jugador.
 {
-const {D,ESCALONES,NECESITA,MAX_AVISOS}=Motor;
+const {D,ESCALONES,NECESITA,MAX_AVISOS,TOPE_BARRA}=Motor;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ini=n=>n.split(" ").map(w=>w[0]).join("").slice(0,2);
@@ -56,6 +56,13 @@ function pinta(){
   const s=$("sobres");
   s.setAttribute("aria-label",`${st.avisos} de ${MAX_AVISOS} avisos`);s.title=`${st.avisos} de ${MAX_AVISOS} avisos`;
   s.innerHTML=Array.from({length:MAX_AVISOS},(_,i)=>`<span class="${i<st.avisos?"":"off"}">✉️</span>`).join("");
+}
+
+// La barra de los duelos con barra (Sonia). Con null se esconde.
+function pintaBarra(n){
+  const b=$("barra");b.hidden=n===null;if(n===null)return;
+  $("barrafi").style.width=n/TOPE_BARRA*100+"%";b.classList.toggle("poco",n<=3);
+  $("barratxt").textContent=dev?`${n} / ${TOPE_BARRA}`:"";
 }
 
 // ---------- La partida ----------
@@ -117,13 +124,18 @@ async function cuenta(hechos){
     else if(h.tipo==="rellano")sys(RELLANO[h.falta]);
     else if(h.tipo==="ascenso")sys(`¡Ascenso! Ahora eres ${D.rangos[h.rango]}`,"up");
     else if(h.tipo==="ronda")sys(`${h.bien?"✔":"✘"} ${h.ronda} de ${h.rondas} · aciertos: ${h.aciertos}`,h.bien?"":"bad");
+    else if(h.tipo==="barra"){
+      pintaBarra(h.sube);await espera(700);pintaBarra(h.barra);
+      sys(h.barra?`${h.ronda} de ${h.rondas} · ${h.barra<=3?"El entusiasmo está por los suelos":"El entusiasmo aguanta"}`:"Se ha acabado el entusiasmo",h.barra>3?"":"bad");
+    }
     else if(h.tipo==="quitaAviso")sys("RRHH rompe uno de tus avisos ✂️");
     else if(h.tipo==="duelo"){
       await espera(700);cabecera(h.quien);
-      sys(`⚔️ Duelo por el ascenso contra ${h.quien}: ${h.aciertos} aciertos de ${h.rondas}${st.duelo.reglas.segundos?`, con ${st.duelo.reglas.segundos} segundos por respuesta`:""}`,"up");
-      await escribe(h.quien,h.texto,900);await espera(1500);
+      sys(h.barra?`⚔️ Duelo por el ascenso contra ${h.quien}: que la barra de entusiasmo aguante ${h.rondas} mensajes. Baja sola, y cada vez más`:`⚔️ Duelo por el ascenso contra ${h.quien}: ${h.aciertos} aciertos de ${h.rondas}${st.duelo.reglas.segundos?`, con ${st.duelo.reglas.segundos} segundos por respuesta`:""}`,"up");
+      if(h.barra)pintaBarra(h.barra);
+      await escribe(h.quien,h.texto,900);await espera(h.barra?2500:1500);
     }
-    else if(h.tipo==="finDuelo"){await espera(400);await escribe(h.quien,h.texto,800)}
+    else if(h.tipo==="finDuelo"){await espera(400);await escribe(h.quien,h.texto,800);pintaBarra(null)}
     else if(h.tipo==="aviso"){
       await espera(800);cabecera(MARTA);
       await escribe(MARTA,h.texto,1000);
@@ -168,7 +180,7 @@ function final(f){
 function empieza(){
   st=Motor.nuevaPartida();
   for(const id of ["feed","opts"])$(id).innerHTML="";
-  $("typing").textContent="";$("reloj").hidden=true;
+  $("typing").textContent="";$("reloj").hidden=true;pintaBarra(null);
   sys("Día 1 · lunes · Te acabas de incorporar como becario");
   pinta();pintaFinales();turno();
 }

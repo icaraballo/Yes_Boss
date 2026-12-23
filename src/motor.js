@@ -9,7 +9,9 @@ const NECESITA=r=>({m:8+8*r,p:6+8*r});  // mérito y peloteo para ascender
 const PACIENCIA=[4,3,2.5,2,2];
 const POR_DIA=8;                          // mensajes por día
 const MAX_AVISOS=3;
+const TOPE_BARRA=10;                      // lo máximo que cabe en la barra de un duelo
 const VUELVE=.3;                          // probabilidad de que salga algo que depende de lo que contestaste
+const SE_PASA=.35;                       // probabilidad de que cada persona «de paso» aparezca en una partida
 const DIA_INVISIBLE=20;                   // si al acabar este día no eres CEO, final «invisible»
 const SEMANA=["lunes","martes","miércoles","jueves","viernes"];
 
@@ -20,13 +22,16 @@ const diaSemana=st=>SEMANA[(st.dia-1)%5];
 function nuevaPartida(){
   const st={rango:0,escalon:0,m:0,p:0,avisos:0,mensajes:0,hoy:0,dia:1,hoyM:0,hoyP:0,
     usos:{},ultimas:[],ultimoJefe:null,recuerdos:[],agenda:[],duelo:null,
-    tipos:{},peor:null,fin:null};
+    tipos:{},peor:null,fin:null,
+    ausentes:Object.keys(D.personajes).filter(n=>D.personajes[n].dePaso&&Math.random()>=SE_PASA)};
   // Las historias de clase «inicio» empiezan siempre el primer día, tras un par de mensajes.
   for(const s of Object.values(D.situaciones))if(s.clase==="inicio")st.agenda.push({id:s.id,dia:1,tras:2});
   return st;
 }
 
 function cumple(st,s){
+  // Lo que depende de algo que contestaste sale aunque esa persona no tocara en esta partida.
+  if(!s.si.length&&st.ausentes.includes(s.quien))return false;
   return s.rango<=st.rango&&!(s.unaVez&&st.usos[s.id])&&s.si.every(c=>
     SEMANA.includes(c)?c===diaSemana(st):c[0]==="!"?!st.recuerdos.includes(c.slice(1)):st.recuerdos.includes(c));
 }
@@ -76,23 +81,30 @@ function valora(r,quien){
   let m=v.m*per.xm,p=v.p*per.xp;
   if(quien==="Marta"&&r.tipo==="Borde"){if(m<0)m*=2;if(p<0)p*=2}
   const reaccion=per.reacciona||!v.reaccion||v.reaccion==="—"?v.reaccion:"Visto";
-  return {texto:r.texto,tipo:r.tipo,m,p,total:m+p,reaccion,replica:v.replica==="—"?"":v.replica,
+  return {texto:r.texto,tipo:r.tipo,m,p,total:m+p,energia:v.p,reaccion,replica:v.replica==="—"?"":v.replica,
     lleva:r.lleva,recuerda:r.recuerda,aviso:v.aviso,final:r.final};
 }
 
 // Aplica la respuesta (null si se ha acabado el tiempo en un duelo) y devuelve lo que ocurre.
 function responde(st,msg,r){
   const hechos=[];
-  if(st.duelo){respondeDuelo(st,r,hechos);return hechos}
+  if(st.duelo){if(r)apunta(st,msg,r);respondeDuelo(st,r,hechos);return hechos}
   st.m+=r.m;st.p+=r.p;st.hoyM+=r.m;st.hoyP+=r.p;st.mensajes++;st.hoy++;
   st.tipos[r.tipo]=(st.tipos[r.tipo]||0)+1;
   if(!st.peor||r.total<st.peor.total)st.peor={total:r.total,texto:r.texto,quien:msg.quien};
   for(const f of r.recuerda)if(!st.recuerdos.includes(f))st.recuerdos.push(f);
-  if(r.lleva)st.agenda.push({id:r.lleva.id,quien:msg.quien,dia:st.dia+r.lleva.dias,tras:r.lleva.dias?Math.floor(Math.random()*5):0,seguido:!r.lleva.dias,dicho:r.replica});
+  apunta(st,msg,r);
   if(r.final){acaba(st,r.final,hechos);return hechos}
   if(r.aviso||r.total<=-PACIENCIA[st.rango]){aviso(st,msg.quien,"respuesta",hechos);if(st.fin)return hechos}
   mueve(st,r.total>=3?2:r.total>0?1:r.total<0?-1:0,hechos);
   return hechos;
+}
+
+// Deja apuntado lo que vendrá después de esta respuesta.
+function apunta(st,msg,r){
+  // Una promesa hecha en un duelo solo se cobra una vez, aunque se repita el duelo.
+  if(st.duelo&&r.lleva&&(st.usos[r.lleva.id]||st.agenda.some(a=>a.id===r.lleva.id)))return;
+  if(r.lleva)st.agenda.push({id:r.lleva.id,quien:msg.quien,dia:st.dia+r.lleva.dias,tras:r.lleva.dias?Math.floor(Math.random()*5):0,seguido:!r.lleva.dias,dicho:r.replica});
 }
 
 function mueve(st,delta,hechos){
@@ -106,17 +118,27 @@ function mueve(st,delta,hechos){
   const duelos=D.duelos.filter(d=>d.para===st.rango+1);
   if(!duelos.length)return asciende(st,hechos);
   const reglas=azar(duelos);
-  st.duelo={reglas,rondas:reglas.rondas,ronda:0,aciertos:0};
-  hechos.push({tipo:"duelo",quien:reglas.jefe,texto:reglas.entrada,rondas:reglas.rondas.length,aciertos:reglas.aciertos});
+  st.duelo={reglas,rondas:reglas.rondas,ronda:0,aciertos:0,barra:reglas.barra};
+  hechos.push({tipo:"duelo",quien:reglas.jefe,texto:reglas.entrada,rondas:reglas.rondas.length,aciertos:reglas.aciertos,barra:reglas.barra});
 }
 
 function respondeDuelo(st,r,hechos){
-  const d=st.duelo,bien=!!r&&r.total>0;
-  d.ronda++;if(bien)d.aciertos++;
-  hechos.push({tipo:"ronda",bien,aciertos:d.aciertos,ronda:d.ronda,rondas:d.rondas.length});
-  if(d.ronda<d.rondas.length)return;
+  const d=st.duelo;let gana;
+  if(d.reglas.barra){
+    // Tu respuesta sube o baja la barra y luego cae sola. Si se vacía, se acabó.
+    const sube=Math.max(0,Math.min(TOPE_BARRA,d.barra+(r?r.energia:0)));
+    d.barra=Math.max(0,sube-d.reglas.cae[d.ronda++]);
+    hechos.push({tipo:"barra",sube,barra:d.barra,ronda:d.ronda,rondas:d.rondas.length});
+    if(d.barra>0&&d.ronda<d.rondas.length)return;
+    gana=d.barra>0;
+  }else{
+    const bien=!!r&&r.total>0;
+    d.ronda++;if(bien)d.aciertos++;
+    hechos.push({tipo:"ronda",bien,aciertos:d.aciertos,ronda:d.ronda,rondas:d.rondas.length});
+    if(d.ronda<d.rondas.length)return;
+    gana=d.aciertos>=d.reglas.aciertos;
+  }
   st.duelo=null;
-  const gana=d.aciertos>=d.reglas.aciertos;
   hechos.push({tipo:"finDuelo",gana,quien:d.reglas.jefe,texto:gana?d.reglas.victoria:d.reglas.derrota});
   if(gana)return asciende(st,hechos);
   st.escalon-=2;
@@ -162,6 +184,6 @@ function finDelDia(st){
   return res;
 }
 
-return {D,ESCALONES,NECESITA,MAX_AVISOS,nuevaPartida,siguiente,responde,diaSemana};
+return {D,ESCALONES,NECESITA,MAX_AVISOS,TOPE_BARRA,nuevaPartida,siguiente,responde,diaSemana};
 })();
 if(typeof module!=="undefined")module.exports=Motor;

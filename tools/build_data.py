@@ -28,6 +28,7 @@ COLORES = {
     "Ramírez": "#c0563b", "Laura": "#2f7a6b", "Iker": "#6a7d2b", "Marta": "#8a5aa8",
     "Fernando Aguirre": "#3c4a63", "Sonia": "#d0487a", "Gorka": "#b88a1c", "Beatriz": "#1f6fb2",
     "Maite": "#a34a28", "Patricia": "#4b7fa3", "Borja": "#3f9152", "Repartidor": "#7a5a3a", "Becario nuevo": "#8b8f3a",
+    "Mari Tere": "#b0578d",
 }
 
 errores = []
@@ -60,6 +61,7 @@ def main():
         personajes[p["Personaje"]] = {
             "rol": p["Rol"], "xm": num(p["x Mérito"]), "xp": num(p["x Peloteo"]),
             "color": COLORES.get(p["Personaje"], "#6b6b80"), "reacciona": p["Reacciona"] != "no",
+            "dePaso": p["De paso"] == "sí",
         }
 
     respuestas = leer("respuestas.csv")
@@ -148,7 +150,11 @@ def main():
         if len(rondas) < int(d["Aciertos"]) or d["Para"] not in RANGOS:
             errores.append(f"duelos.csv, {d['Jefe']}: faltan rondas o el rango está mal")
             continue
-        duelos.append({"jefe": d["Jefe"], "para": RANGOS.index(d["Para"]), "segundos": int(d["Segundos"] or 0),
+        # Duelo con barra: empieza en «Barra» y baja en cada ronda lo que diga «Cae».
+        barra, cae = num(d["Barra"]), [num(n) for n in d["Cae"].split()]
+        if bool(barra) != bool(cae) or (cae and len(cae) != len(rondas)):
+            errores.append(f"duelos.csv, {d['Jefe']}: «Cae» necesita un número por ronda ({len(rondas)})")
+        duelos.append({"barra": barra, "cae": cae, "jefe": d["Jefe"], "para": RANGOS.index(d["Para"]), "segundos": int(d["Segundos"] or 0),
                        "aciertos": int(d["Aciertos"]), "entrada": d["Entrada"], "victoria": d["Victoria"],
                        "derrota": d["Derrota"], "rondas": rondas})
 

@@ -45,6 +45,9 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .cab{margin-left:auto;text-align:right;white-space:nowrap}
 .sobres span{font-size:18px;margin-left:3px;color:inherit}.sobres .off{filter:grayscale(1);opacity:.3}
 .reloj{height:6px;background:var(--acc2)}.reloj i{display:block;height:100%;background:var(--warn)}
+.barra{padding:8px 16px;border-bottom:1px solid var(--line);font-size:13px}.barra .lab{display:flex;justify-content:space-between;margin-bottom:4px}
+.barra .tr{height:12px;border-radius:6px;background:var(--acc2);overflow:hidden}.barra i{display:block;height:100%;border-radius:6px;background:var(--pel);transition:width .5s}.barra.poco i{background:var(--warn)}
+.barra[hidden]{display:none}
 .carta{text-align:left;margin:12px auto;max-width:420px;border:1px dashed var(--mute);border-radius:8px;padding:14px;background:var(--bg)}
 .carta h4{margin:0 0 6px;font:700 20px/1.2 "Inter Tight",sans-serif}.carta p{color:var(--ink)}.carta small{color:var(--mute)}
 .feed{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
@@ -76,6 +79,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style>
 <main class="chat" aria-label="Chat">
   <div class="chead"><div class="av" id="hav" style="background:var(--acc)">T</div><div><b id="hname">Chat de la oficina</b><br><span id="hrole">Mensajes del trabajo</span></div><div class="cab"><div class="sobres" id="sobres" role="img"></div><span id="hrank"></span></div></div>
+  <div class="barra" id="barra" hidden><div class="lab"><span>🎉 Entusiasmo</span><span id="barratxt"></span></div><div class="tr"><i id="barrafi"></i></div></div>
   <div class="feed" id="feed" aria-live="polite"></div>
   <div class="typing" id="typing"></div>
   <div class="reloj" id="reloj" hidden><i></i></div>
@@ -130,8 +134,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </aside>
 </div>
 
-<script src="src/data.js?v=0.2"></script>
-<script src="src/motor.js?v=0.2"></script>
-<script src="src/game.js?v=0.2"></script>
+<script src="src/data.js?v=0.3"></script>
+<script src="src/motor.js?v=0.3"></script>
+<script src="src/game.js?v=0.3"></script>
 </body>
 </html>
