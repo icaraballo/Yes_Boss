@@ -19,7 +19,8 @@ RANGOS = ["Becario", "Junior", "Senior", "Responsable", "Director", "CEO"]
 TIPOS = {"Profesional", "Pelota", "Mixto", "Neutro", "Borde"}
 CLASES = {"", "detalle", "inicio", "seguimiento", "duelo"}
 # Lo que recuerda el motor por su cuenta: las historias que toca sortear (SORTEO) y el rango alcanzado.
-DEL_MOTOR = {"toca_dani", "toca_raquel", "toca_julian", "toca_tarta", "toca_pilar", "toca_nomina"} | {f"soy_{r.lower()}" for r in RANGOS[1:]}
+DEL_MOTOR = {"toca_dani", "toca_raquel", "toca_julian", "toca_tarta", "toca_pilar", "toca_nomina",
+             "victor_persona", "victor_planta", "samuel_pierde", "samuel_rico", "toca_rosa", "sin_rosa"} | {f"soy_{r.lower()}" for r in RANGOS[1:]}
 DIAS = {"lunes", "martes", "miércoles", "jueves", "viernes"}
 
 # Reacción que se ve según el ánimo del jefe (columna «Ánimo» de por_jefe.csv).
@@ -35,6 +36,8 @@ COLORES = {
     "Julián": "#356a8a", "Nuria": "#9a5f86", "Victoria": "#5a4fa0", "Candidato": "#3d7f6f",
     "Pilar": "#b03a3a", "Inma": "#4f6d4a", "Elena": "#4a4f6d", "Carmen": "#c07a2a", "Quique": "#8a8f99",
     "Óscar": "#c25a2a", "Rubén": "#2a7fa8", "El de la máquina": "#6b4a35",
+    "El grupo": "#5b5fc7", "Andrés": "#7d8a3c", "Nacho": "#3f8f4f", "Víctor": "#5f6f86", "Samuel": "#b8862a",
+    "Álex": "#2f6f9f", "Lucía": "#a8487a", "Joserra": "#7a8f2f", "Rosa": "#a05a6a",
 }
 
 errores = []
@@ -73,6 +76,9 @@ def main():
             "rol": p["Rol"], "xm": num(p["x Mérito"]), "xp": num(p["x Peloteo"]),
             "color": COLORES.get(p["Personaje"], "#6b6b80"), "reacciona": p["Reacciona"] != "no",
             "dePaso": p["De paso"] == "sí",
+            "grupo": p["Grupo"] == "sí",
+            # Cómo sale hasta que se recuerda algo (Rosa, hasta que le preguntas el nombre)
+            "alias": dict(zip(("si", "nombre"), p["Sin nombre"].split(": ", 1))) if p["Sin nombre"] else None,
             "luego": dict(zip(("si", "rol"), p["Luego"].split(": ", 1))) if p["Luego"] else None,
         }
 
@@ -80,8 +86,9 @@ def main():
     recuerdos = {f for r in respuestas for f in r["Recuerda"].split()}
 
     for n, p in personajes.items():
-        if p["luego"] and p["luego"]["si"] not in recuerdos:
-            errores.append(f"{n}: ninguna respuesta recuerda '{p['luego']['si']}'")
+        for x in (p["luego"], p["alias"]):
+            if x and x["si"] not in recuerdos:
+                errores.append(f"{n}: ninguna respuesta recuerda '{x['si']}'")
 
     situaciones = {}
     for s in leer("situaciones.csv"):
@@ -124,7 +131,7 @@ def main():
                 lleva = {"id": m[4], "dias": int(m[5] or 0)}
                 if m[1]:
                     lleva |= {"si": m[1], "otra": {"id": m[2], "dias": int(m[3] or 0)}}
-                    if m[1] not in recuerdos:
+                    if m[1] not in recuerdos | DEL_MOTOR:
                         errores.append(f"{donde}: ninguna respuesta recuerda '{m[1]}'")
         nueva = {
             "texto": r["Respuesta"], "tipo": r["Tipo"], "m": num(r["Mérito"]), "p": num(r["Peloteo"]),
@@ -135,6 +142,14 @@ def main():
             errores.append(f"{donde}: respuesta repetida")
         por_clave[r["Situación"], r["Respuesta"]] = nueva
         situaciones[r["Situación"]]["respuestas"].append(nueva)
+
+    # En el chat de grupo, cada trozo separado por « // » empieza por quien habla.
+    for i, s in situaciones.items():
+        if personajes.get(s["quien"], {}).get("grupo"):
+            for trozo in [x for t in s["variantes"] + [r["replica"] for r in s["respuestas"]] for x in t.split(" // ")]:
+                m = re.match(r"(\S+): ", trozo)
+                if m and m[1] not in personajes:
+                    errores.append(f"{i}: en el grupo habla alguien que no existe, '{m[1]}'")
 
     jefes = []
     for r in leer("por_jefe.csv"):

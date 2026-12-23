@@ -29,15 +29,24 @@ function pintaFinales(){
 function avatar(n){return `<div class="av" style="background:${(D.personajes[n]||{}).color||"var(--acc)"}">${esc(ini(n))}</div>`}
 function add(html){const f=$("feed");f.insertAdjacentHTML("beforeend",html);while(f.children.length>60)f.firstElementChild.remove();f.scrollTop=f.scrollHeight;return f.lastElementChild}
 function sys(t,cls=""){add(`<div class="sys ${cls}">${esc(t)}</div>`)}
-function burbuja(n,t){return add(`<div class="msg">${avatar(n)}<div><div class="who">${esc(n)}</div><div class="bub">${esc(t)}</div></div></div>`)}
-function cabecera(n,rol=D.personajes[n].rol){
+function burbuja(n,t,nombre=n){return add(`<div class="msg">${avatar(n)}<div><div class="who">${esc(nombre)}</div><div class="bub">${esc(t)}</div></div></div>`)}
+function cabecera(n,rol=D.personajes[n].rol,nombre=n){
   $("hav").outerHTML=avatar(n).replace('class="av"','class="av" id="hav"');
-  $("hname").textContent=n;$("hrole").textContent=rol;
+  $("hname").textContent=nombre;$("hrole").textContent=rol;
 }
-async function escribe(n,t,ms){
-  $("typing").textContent=`${n} está escribiendo…`;
+async function escribe(n,t,ms,nombre=n){
+  if(D.personajes[n].grupo)return escribeGrupo(t,ms);
+  $("typing").textContent=`${nombre} está escribiendo…`;
   await espera(ms);
-  $("typing").textContent="";burbuja(n,t);
+  $("typing").textContent="";burbuja(n,t,nombre);
+}
+// En el grupo hablan varios: «Andrés: Gracias. // Nacho: 🐸». Lo que no tiene autor es un aviso del chat.
+async function escribeGrupo(t,ms){
+  for(const trozo of t.split(" // ")){
+    const [,quien,texto]=trozo.match(/^([^:]+): (.*)$/s)||[];
+    if(!D.personajes[quien]){await espera(ms*.6);sys(trozo);continue}
+    await escribe(quien,texto,ms*.8);
+  }
 }
 
 function pinta(){
@@ -69,8 +78,8 @@ function pintaBarra(n){
 async function turno(){
   const s=Motor.siguiente(st);
   if(s.tipo==="dia")return dia(s);
-  cabecera(s.quien,s.rol);
-  await escribe(s.quien,s.texto,s.segundos?450:600+Math.random()*500);
+  cabecera(s.quien,s.rol,s.nombre);
+  await escribe(s.quien,s.texto,s.segundos?450:600+Math.random()*500,s.nombre);
   const r=await elige(s);
   await contesta(s,r);
 }
@@ -105,7 +114,7 @@ async function contesta(s,r){
     if(dev)bub.insertAdjacentHTML("afterend",`<div class="dbg">${esc(r.tipo)} · mérito ${fmt(r.m)} · peloteo ${fmt(r.p)}</div>`);
     $("feed").scrollTop=$("feed").scrollHeight;
     await espera(s.segundos?200:600);
-    if(r.replica)await escribe(s.quien,r.replica,s.segundos?450:700);
+    if(r.replica)await escribe(s.quien,r.replica,s.segundos?450:700,s.nombre);
   }
   await cuenta(hechos);
   if(st.fin)return;
@@ -186,7 +195,7 @@ function empieza(){
   pinta();pintaFinales();turno();
 }
 
-$("ppl").innerHTML=Object.entries(D.personajes).map(([n,p])=>`<span title="${esc(p.rol)}">${esc(n)}</span>`).join("");
+$("ppl").innerHTML=Object.entries(D.personajes).filter(([,p])=>!p.grupo).map(([n,p])=>`<span title="${esc(p.rol)}">${esc(p.alias?p.alias.nombre:n)}</span>`).join("");
 $("dev").onclick=()=>{dev=!dev;$("dev").setAttribute("aria-pressed",dev);pinta()};
 $("reset").onclick=empieza;
 empieza();

@@ -14,9 +14,11 @@ const MAX_AVISOS=3;
 const TOPE_BARRA=10;                      // lo máximo que cabe en la barra de un duelo
 const VUELVE=.3;                          // probabilidad de que salga algo que depende de lo que contestaste
 const DEL_CARGO=.4;                     // probabilidad de que salga algo sin estrenar de lo más alto a lo que has llegado
+const PESO_GRUPO=6;                       // cuántas papeletas tiene el chat de grupo en el sorteo
 const SE_PASA=.35;                       // probabilidad de que cada persona «de paso» aparezca en una partida
-// De cada pareja de historias, en cada partida toca una.
-const SORTEO=[["toca_dani","toca_raquel"],["toca_julian","toca_tarta"],["toca_pilar","toca_nomina"]];
+// De cada grupo, en cada partida toca una cosa. Samuel se hace rico una de cada nueve veces.
+const SORTEO=[["toca_dani","toca_raquel"],["toca_julian","toca_tarta"],["toca_pilar","toca_nomina"],
+  ["victor_persona","victor_planta"],[...Array(8).fill("samuel_pierde"),"samuel_rico"],["toca_rosa","sin_rosa"]];
 const DIA_INVISIBLE=20;                   // si al acabar este día no eres CEO, final «invisible»
 const SEMANA=["lunes","martes","miércoles","jueves","viernes"];
 
@@ -58,8 +60,9 @@ function sortea(st){
   for(const s of posibles)if(usos(s)===menos)(porJefe[s.quien]=porJefe[s.quien]||[]).push(s);
   let quienes=Object.keys(porJefe);
   if(quienes.length>1)quienes=quienes.filter(q=>q!==st.ultimoJefe);
-  // «Cualquiera» son muchos jefes a la vez: pesa más.
-  return azar(porJefe[azar(quienes.flatMap(q=>q==="Cualquiera"?[q,q,q]:[q]))]);
+  // «Cualquiera» y el chat de grupo son muchos a la vez: pesan más.
+  const peso=q=>q==="Cualquiera"?3:D.personajes[q].grupo?PESO_GRUPO:1;
+  return azar(porJefe[azar(quienes.flatMap(q=>Array(peso(q)).fill(q)))]);
 }
 
 // Lo siguiente que pasa: {tipo:"mensaje"|"dia", …}
@@ -84,8 +87,8 @@ function mensaje(st,s,quien,dicho){
   st.usos[s.id]=(st.usos[s.id]||0)+1;
   if(!s.clase){st.ultimas.push(s.id);if(st.ultimas.length>8)st.ultimas.shift()}
   st.ultimoJefe=quien;
-  const {luego,rol}=D.personajes[quien];
-  return {tipo:"mensaje",quien,rol:luego&&st.recuerdos.includes(luego.si)?luego.rol:rol,texto:azar(s.variantes.filter(t=>t!==dicho)),
+  const {luego,rol,alias,grupo}=D.personajes[quien];
+  return {tipo:"mensaje",quien,grupo,nombre:alias&&!st.recuerdos.includes(alias.si)?alias.nombre:quien,rol:luego&&st.recuerdos.includes(luego.si)?luego.rol:rol,texto:azar(s.variantes.filter(t=>t!==dicho)),
     opciones:cuatro(s.respuestas).map(r=>repite(st,r)?{...valora(r,quien),m:-1,p:0,total:-1,reaccion:"😐",replica:st.duelo.reglas.repetida}:valora(r,quien)),
     segundos:st.duelo?st.duelo.reglas.segundos:0};
 }
@@ -98,7 +101,8 @@ const repite=(st,r)=>{const p=palabra(st,r);return !!p&&st.duelo.dichas.includes
 function valora(r,quien){
   const per=D.personajes[quien],v={...r,...(r.jefes[quien]||{})};
   let m=v.m*per.xm,p=v.p*per.xp;
-  if(quien==="Marta"&&r.tipo==="Borde"){if(m<0)m*=2;if(p<0)p*=2}
+  // Ante RR. HH. o delante de todo el grupo, ser borde cuesta el doble.
+  if((quien==="Marta"||per.grupo)&&r.tipo==="Borde"){if(m<0)m*=2;if(p<0)p*=2}
   const reaccion=per.reacciona||!v.reaccion||v.reaccion==="—"?v.reaccion:"Visto";
   return {texto:r.texto,tipo:r.tipo,m,p,total:m+p,energia:v.p,reaccion,replica:v.replica==="—"?"":v.replica,
     lleva:r.lleva,recuerda:r.recuerda,aviso:v.aviso,quita:r.quita,final:r.final};
@@ -110,7 +114,7 @@ function responde(st,msg,r){
   if(st.duelo){if(r){apunta(st,msg,r);const p=palabra(st,r);if(p)st.duelo.dichas.push(p)}respondeDuelo(st,r,hechos);return hechos}
   st.m+=r.m;st.p+=r.p;st.hoyM+=r.m;st.hoyP+=r.p;st.mensajes++;st.hoy++;
   st.tipos[r.tipo]=(st.tipos[r.tipo]||0)+1;
-  if(!st.peor||r.total<st.peor.total)st.peor={total:r.total,texto:r.texto,quien:msg.quien};
+  if(!st.peor||r.total<st.peor.total)st.peor={total:r.total,texto:r.texto,quien:deQuien(msg.quien)};
   for(const f of r.recuerda)if(!st.recuerdos.includes(f))st.recuerdos.push(f);
   apunta(st,msg,r);
   if(r.final){acaba(st,r.final,hechos);return hechos}
@@ -184,9 +188,12 @@ function asciende(st,hechos){
 
 function quitaAviso(st,hechos){if(st.avisos>0){st.avisos--;hechos.push({tipo:"quitaAviso",avisos:st.avisos})}}
 
+const deQuien=n=>D.personajes[n].grupo?"todo el grupo":n;
+// Pone el nombre en el texto, con mayúscula si empieza la frase.
+const conNombre=(t,n)=>t.replace(/(^|\. )\{jefe\}/,(_,a)=>a+n[0].toUpperCase()+n.slice(1)).replace("{jefe}",n);
 function aviso(st,quien,motivo,hechos){
   st.avisos++;
-  hechos.push({tipo:"aviso",avisos:st.avisos,texto:azar(D.avisos[motivo]).replace("{jefe}",quien)});
+  hechos.push({tipo:"aviso",avisos:st.avisos,texto:quien?conNombre(azar(D.avisos[motivo]),deQuien(quien)):azar(D.avisos[motivo])});
   if(st.avisos<MAX_AVISOS)return;
   const suyo=quien&&Object.keys(D.finales).find(id=>D.finales[id].clase==="despido"&&D.finales[id].jefe===quien);
   const n=t=>st.tipos[t]||0;
