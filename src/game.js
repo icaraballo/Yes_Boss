@@ -19,7 +19,7 @@ function guardaFinal(id){
   try{localStorage.setItem(CLAVE,JSON.stringify([...v,id]));return true}catch{return false}
 }
 function pintaFinales(){
-  const v=leeFinales(),ids=Object.keys(D.finales);
+  const v=leeFinales(),ids=Object.keys(D.finales).filter(i=>D.finales[i].clase!=="coda");
   $("nfin").textContent=`${ids.filter(i=>v.includes(i)).length} de ${ids.length}`;
   $("finales").innerHTML=ids.map(i=>{const f=D.finales[i],si=v.includes(i);
     return `<li class="${si?"":"no"}">${f.clase==="final"?"🏢":"📦"} ${si?esc(f.titulo):"???"}</li>`}).join("");
@@ -173,12 +173,12 @@ function final(f){
   const peor=st.peor&&st.peor.total<0?st.peor:null;
   const el=add(`<div class="day"><h3>${despido?"Estás en la calle":ESCALONES[st.rango]?"Fin de la partida":"Eres CEO"}</h3>
     <div class="carta"><small>${despido?"Carta de despido":"Expediente"}</small><h4>${esc(f.titulo)}</h4><p>${esc(f.texto)}</p>
-    ${peor?`<p>Tu peor frase, a ${esc(peor.quien)}: «${esc(peor.texto)}»</p>`:""}<small>${esc(datos)}</small></div>
+    ${peor?`<p>Tu peor frase, ${esc(Motor.contrae("a "+peor.quien))}: «${esc(peor.texto)}»</p>`:""}<small>${esc(datos)}</small></div>
     ${guardado?"":"<p>No se ha podido guardar este final en tu navegador.</p>"}
     <button class="share">Compartir</button> <button class="again">Volver a empezar</button></div>`);
   el.querySelector(".again").onclick=empieza;
   el.querySelector(".share").onclick=async e=>{
-    const b=e.target,texto=`${despido?"Me han despedido":"He acabado mi carrera"} en «Yes, boss?»: ${f.titulo}.\n${f.texto}\n${peor?`Mi peor frase, a ${peor.quien}: «${peor.texto}»\n`:""}${datos}\nhttps://icaraballo.github.io/Yes_Boss/`;
+    const b=e.target,texto=`${despido?"Me han despedido":"He acabado mi carrera"} en «Yes, boss?»: ${f.titulo}.\n${f.texto}\n${peor?`Mi peor frase, ${Motor.contrae("a "+peor.quien)}: «${peor.texto}»\n`:""}${datos}\nhttps://icaraballo.github.io/Yes_Boss/`;
     try{
       if(navigator.share)await navigator.share({text:texto});
       else{await navigator.clipboard.writeText(texto);b.textContent="Copiado"}

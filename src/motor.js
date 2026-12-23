@@ -29,7 +29,7 @@ const diaSemana=st=>SEMANA[(st.dia-1)%5];
 function nuevaPartida(){
   const st={rango:0,escalon:0,m:0,p:0,avisos:0,mensajes:0,hoy:0,dia:1,hoyM:0,hoyP:0,
     usos:{},ultimas:[],ultimoJefe:null,recuerdos:SORTEO.map(azar),agenda:[],duelo:null,
-    tipos:{},peor:null,fin:null,
+    tipos:{},dichos:[],peor:null,fin:null,
     ausentes:Object.keys(D.personajes).filter(n=>D.personajes[n].dePaso&&Math.random()>=SE_PASA)};
   // Las historias de clase «inicio» empiezan el primer día, tras un par de mensajes y separadas entre sí.
   let tras=2;
@@ -68,7 +68,8 @@ function sortea(st){
 // Lo siguiente que pasa: {tipo:"mensaje"|"dia", …}
 function siguiente(st){
   if(st.duelo){
-    const s=D.situaciones[st.duelo.rondas[st.duelo.ronda]];
+    const {rondas,ronda,reglas:{alterna}}=st.duelo;
+    const s=D.situaciones[alterna&&st.recuerdos.includes(alterna.si)&&alterna.rondas[ronda]||rondas[ronda]];
     return mensaje(st,s,st.duelo.reglas.jefe,null);
   }
   const toca=st.agenda.findIndex(a=>a.dia<st.dia||(a.dia===st.dia&&st.hoy>=a.tras));
@@ -80,16 +81,26 @@ function siguiente(st){
   return mensaje(st,s,s.quien==="Cualquiera"?azar(jefes):s.quien,null);
 }
 
-// Cuatro respuestas al azar; las marcadas con «Siempre» no faltan nunca.
-const cuatro=rs=>baraja([...rs.filter(r=>r.siempre),...baraja(rs.filter(r=>!r.siempre))].slice(0,4));
+// Cuatro respuestas al azar; las marcadas con «Siempre» no faltan nunca y las de «Solo si» hay que saberlas.
+const cuatro=(st,todas)=>{
+  const rs=todas.filter(r=>!r.soloSi||st.recuerdos.includes(r.soloSi));
+  return baraja([...rs.filter(r=>r.siempre),...baraja(rs.filter(r=>!r.siempre))].slice(0,4));
+};
+
+// Irene cita lo que has dicho de verdad: «{cuando}, a {a}: «{borde}»».
+function cita(st,t){
+  const m=t.match(/\{(borde|pelota)\}/);if(!m)return t;
+  const d=azar(st.dichos.filter(d=>d.tipo.toLowerCase()===m[1]));
+  return contrae(t.replace("{cuando}",`El día ${d.dia}`).replace("{a}",d.a)).replace(m[0],d.texto.replace(/\.$/,""));
+}
 
 function mensaje(st,s,quien,dicho){
   st.usos[s.id]=(st.usos[s.id]||0)+1;
   if(!s.clase){st.ultimas.push(s.id);if(st.ultimas.length>8)st.ultimas.shift()}
   st.ultimoJefe=quien;
   const {luego,rol,alias,grupo}=D.personajes[quien];
-  return {tipo:"mensaje",quien,grupo,nombre:alias&&!st.recuerdos.includes(alias.si)?alias.nombre:quien,rol:luego&&st.recuerdos.includes(luego.si)?luego.rol:rol,texto:azar(s.variantes.filter(t=>t!==dicho)),
-    opciones:cuatro(s.respuestas).map(r=>repite(st,r)?{...valora(r,quien),m:-1,p:0,total:-1,reaccion:"😐",replica:st.duelo.reglas.repetida}:valora(r,quien)),
+  return {tipo:"mensaje",quien,grupo,nombre:alias&&!st.recuerdos.includes(alias.si)?alias.nombre:quien,rol:luego&&st.recuerdos.includes(luego.si)?luego.rol:rol,texto:cita(st,azar(s.variantes.filter(t=>t!==dicho))),
+    opciones:cuatro(st,s.respuestas).map(r=>repite(st,r)?{...valora(r,quien),m:-1,p:0,total:-1,reaccion:"😐",replica:st.duelo.reglas.repetida}:valora(r,quien)),
     segundos:st.duelo?st.duelo.reglas.segundos:0};
 }
 
@@ -111,11 +122,16 @@ function valora(r,quien){
 // Aplica la respuesta (null si se ha acabado el tiempo en un duelo) y devuelve lo que ocurre.
 function responde(st,msg,r){
   const hechos=[];
-  if(st.duelo){if(r){apunta(st,msg,r);const p=palabra(st,r);if(p)st.duelo.dichas.push(p)}respondeDuelo(st,r,hechos);return hechos}
+  if(st.duelo){if(r){recuerda(st,r.recuerda);apunta(st,msg,r);const p=palabra(st,r);if(p)st.duelo.dichas.push(p)}respondeDuelo(st,r,hechos);return hechos}
   st.m+=r.m;st.p+=r.p;st.hoyM+=r.m;st.hoyP+=r.p;st.mensajes++;st.hoy++;
   st.tipos[r.tipo]=(st.tipos[r.tipo]||0)+1;
   if(!st.peor||r.total<st.peor.total)st.peor={total:r.total,texto:r.texto,quien:deQuien(msg.quien)};
-  for(const f of r.recuerda)if(!st.recuerdos.includes(f))st.recuerdos.push(f);
+  recuerda(st,r.recuerda);
+  // Lo que se dice se queda dicho. Lo que va entre paréntesis se hace, no se dice.
+  if((r.tipo==="Borde"||r.tipo==="Pelota")&&r.texto[0]!=="("&&msg.quien!=="Irene"){
+    st.dichos.push({tipo:r.tipo,texto:r.texto,a:deQuien(msg.nombre||msg.quien),dia:st.dia});
+    recuerda(st,["fue_"+r.tipo.toLowerCase()]);
+  }
   apunta(st,msg,r);
   if(r.final){acaba(st,r.final,hechos);return hechos}
   if(r.quita)quitaAviso(st,hechos);
@@ -123,6 +139,8 @@ function responde(st,msg,r){
   mueve(st,r.total>=3?2:r.total>0?1:r.total<0?-1:0,hechos);
   return hechos;
 }
+
+function recuerda(st,que){for(const f of que)if(!st.recuerdos.includes(f))st.recuerdos.push(f)}
 
 // Deja apuntado lo que vendrá después de esta respuesta.
 function apunta(st,msg,r){
@@ -180,17 +198,22 @@ function asciende(st,hechos){
   st.recuerdos.push("soy_"+D.rangos[st.rango].toLowerCase());
   hechos.push({tipo:"ascenso",rango:st.rango});
   if(!ESCALONES[st.rango]){
-    // Depende de cómo has contestado más veces.
-    return acaba(st,(st.tipos.Pelota||0)>(st.tipos.Profesional||0)?"pelota":"currante",hechos);
+    // Ya eres CEO: queda un último mensaje, y con él se acaba.
+    st.agenda=Object.values(D.situaciones).filter(s=>s.clase==="epilogo").map(s=>({id:s.id,dia:st.dia,tras:0,seguido:true}));
+    return;
   }
   quitaAviso(st,hechos);
 }
 
 function quitaAviso(st,hechos){if(st.avisos>0){st.avisos--;hechos.push({tipo:"quitaAviso",avisos:st.avisos})}}
 
-const deQuien=n=>D.personajes[n].grupo?"todo el grupo":n;
+// Cómo se nombra a alguien dentro de una frase: «el repartidor», «la de la limpieza», «todo el grupo».
+const COMUNES={"Repartidor":"el repartidor","Becario nuevo":"el becario nuevo","Técnico":"el técnico","Candidato":"el candidato",
+  "Recién llegado":"el recién llegado","Señor Olmedo":"el señor Olmedo","El de la máquina":"el de la máquina","La de la limpieza":"la de la limpieza"};
+const deQuien=n=>D.personajes[n]?.grupo?"todo el grupo":COMUNES[n]||n;
+const contrae=t=>t.replace(/\ba el /g,"al ").replace(/\bde el /g,"del ");
 // Pone el nombre en el texto, con mayúscula si empieza la frase.
-const conNombre=(t,n)=>t.replace(/(^|\. )\{jefe\}/,(_,a)=>a+n[0].toUpperCase()+n.slice(1)).replace("{jefe}",n);
+const conNombre=(t,n)=>contrae(t.replace(/(^|\. )\{jefe\}/,(_,a)=>a+n[0].toUpperCase()+n.slice(1)).replace("{jefe}",n));
 function aviso(st,quien,motivo,hechos){
   st.avisos++;
   hechos.push({tipo:"aviso",avisos:st.avisos,texto:quien?conNombre(azar(D.avisos[motivo]),deQuien(quien)):azar(D.avisos[motivo])});
@@ -200,7 +223,12 @@ function aviso(st,quien,motivo,hechos){
   acaba(st,suyo||(n("Borde")>=n("Pelota")&&n("Borde")>=n("Neutro")?"d_borde":n("Pelota")>=n("Neutro")?"d_pelota":"d_gris"),hechos);
 }
 
-function acaba(st,id,hechos){st.fin=id;hechos.push({tipo:"fin",id,...D.finales[id]})}
+function acaba(st,id,hechos){
+  // Como CEO, el final depende de cómo has contestado más veces, y el último mensaje le pone la coda.
+  const coda=D.finales[id].clase==="coda"?" "+D.finales[id].texto:"";
+  if(coda)id=(st.tipos.Pelota||0)>(st.tipos.Profesional||0)?"pelota":"currante";
+  st.fin=id;hechos.push({tipo:"fin",id,...D.finales[id],texto:D.finales[id].texto+coda});
+}
 
 function finDelDia(st){
   const m=st.hoyM,p=st.hoyP,hechos=[];let etiqueta;
@@ -218,6 +246,6 @@ function finDelDia(st){
   return res;
 }
 
-return {D,ESCALONES,NECESITA,MAX_AVISOS,TOPE_BARRA,nuevaPartida,siguiente,responde,diaSemana};
+return {D,ESCALONES,NECESITA,MAX_AVISOS,TOPE_BARRA,contrae,nuevaPartida,siguiente,responde,diaSemana};
 })();
 if(typeof module!=="undefined")module.exports=Motor;

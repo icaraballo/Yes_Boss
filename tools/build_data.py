@@ -17,10 +17,11 @@ OUT = ROOT / "src" / "data.js"
 
 RANGOS = ["Becario", "Junior", "Senior", "Responsable", "Director", "CEO"]
 TIPOS = {"Profesional", "Pelota", "Mixto", "Neutro", "Borde"}
-CLASES = {"", "detalle", "inicio", "seguimiento", "duelo"}
+CLASES = {"", "detalle", "inicio", "seguimiento", "duelo", "alterna", "epilogo"}
 # Lo que recuerda el motor por su cuenta: las historias que toca sortear (SORTEO) y el rango alcanzado.
 DEL_MOTOR = {"toca_dani", "toca_raquel", "toca_julian", "toca_tarta", "toca_pilar", "toca_nomina",
-             "victor_persona", "victor_planta", "samuel_pierde", "samuel_rico", "toca_rosa", "sin_rosa"} | {f"soy_{r.lower()}" for r in RANGOS[1:]}
+             "victor_persona", "victor_planta", "samuel_pierde", "samuel_rico", "toca_rosa", "sin_rosa",
+             "fue_borde", "fue_pelota"} | {f"soy_{r.lower()}" for r in RANGOS[1:]}
 DIAS = {"lunes", "martes", "miércoles", "jueves", "viernes"}
 
 # Reacción que se ve según el ánimo del jefe (columna «Ánimo» de por_jefe.csv).
@@ -38,6 +39,8 @@ COLORES = {
     "Óscar": "#c25a2a", "Rubén": "#2a7fa8", "El de la máquina": "#6b4a35",
     "El grupo": "#5b5fc7", "Andrés": "#7d8a3c", "Nacho": "#3f8f4f", "Víctor": "#5f6f86", "Samuel": "#b8862a",
     "Álex": "#2f6f9f", "Lucía": "#a8487a", "Joserra": "#7a8f2f", "Rosa": "#a05a6a",
+    "Don Emilio": "#2b2b38", "Anselmo": "#7f8f8a", "Señor Olmedo": "#94703a", "Kevin": "#3a5fc0", "Irene": "#4d4d5c",
+    "Recién llegado": "#8b8f3a",
 }
 
 errores = []
@@ -136,8 +139,11 @@ def main():
         nueva = {
             "texto": r["Respuesta"], "tipo": r["Tipo"], "m": num(r["Mérito"]), "p": num(r["Peloteo"]),
             "reaccion": r["Reacción"], "replica": r["Réplica"], "lleva": lleva,
-            "recuerda": r["Recuerda"].split(), "aviso": r["Aviso"] == "sí", "quita": r["Aviso"] == "quita", "final": r["Final"], "siempre": r["Siempre"] == "sí", "jefes": {},
+            "recuerda": r["Recuerda"].split(), "aviso": r["Aviso"] == "sí", "quita": r["Aviso"] == "quita", "final": r["Final"], "siempre": r["Siempre"] == "sí",
+            "soloSi": r["Solo si"], "jefes": {},
         }
+        if r["Solo si"] and r["Solo si"] not in recuerdos:
+            errores.append(f"{donde}: ninguna respuesta recuerda '{r['Solo si']}'")
         if (r["Situación"], r["Respuesta"]) in por_clave:
             errores.append(f"{donde}: respuesta repetida")
         por_clave[r["Situación"], r["Respuesta"]] = nueva
@@ -170,7 +176,7 @@ def main():
 
     destinos = {x["id"] for r in por_clave.values() if r["lleva"] for x in (r["lleva"], r["lleva"].get("otra", r["lleva"]))}
     for i, s in situaciones.items():
-        if len(s["respuestas"]) < 4:
+        if len([r for r in s["respuestas"] if not r["soloSi"]]) < 4:
             errores.append(f"{i}: tiene menos de 4 respuestas")
         if s["clase"] == "seguimiento" and i not in destinos:
             errores.append(f"{i}: es un seguimiento y ninguna respuesta lleva a él")
@@ -190,7 +196,13 @@ def main():
         barra, cae = num(d["Barra"]), [num(n) for n in d["Cae"].split()]
         if bool(barra) != bool(cae) or (cae and len(cae) != len(rondas)):
             errores.append(f"duelos.csv, {d['Jefe']}: «Cae» necesita un número por ronda ({len(rondas)})")
-        duelos.append({"reinicia": int(d["Reinicia"] or 0), "barra": barra, "cae": cae, "palabras": d["Palabras"].split(), "repetida": d["Repetida"],
+        # Rondas distintas si se recuerda algo: «gafas_puestas:DY» usa DY2 en vez de la segunda, y así.
+        si, _, pre = d["Alterna"].partition(":")
+        alterna = {"si": si, "rondas": [f"{pre}{n}" if situaciones.get(f"{pre}{n}", {}).get("clase") == "alterna" else None
+                                        for n in range(1, len(rondas) + 1)]} if si else None
+        if si and (si not in recuerdos or not any(alterna["rondas"])):
+            errores.append(f"duelos.csv, {d['Jefe']}: «Alterna» no casa con ningún recuerdo o situación")
+        duelos.append({"alterna": alterna, "reinicia": int(d["Reinicia"] or 0), "barra": barra, "cae": cae, "palabras": d["Palabras"].split(), "repetida": d["Repetida"],
                        "jefe": d["Jefe"], "para": RANGOS.index(d["Para"]), "segundos": int(d["Segundos"] or 0),
                        "aciertos": int(d["Aciertos"]), "entrada": d["Entrada"], "victoria": d["Victoria"],
                        "derrota": d["Derrota"], "rondas": rondas})
