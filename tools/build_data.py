@@ -19,7 +19,7 @@ RANGOS = ["Becario", "Junior", "Senior", "Responsable", "Director", "CEO"]
 TIPOS = {"Profesional", "Pelota", "Mixto", "Neutro", "Borde"}
 CLASES = {"", "detalle", "inicio", "seguimiento", "duelo"}
 # Lo que recuerda el motor por su cuenta: las historias que toca sortear (SORTEO) y el rango alcanzado.
-DEL_MOTOR = {"toca_dani", "toca_raquel", "toca_julian", "toca_tarta"} | {f"soy_{r.lower()}" for r in RANGOS[1:]}
+DEL_MOTOR = {"toca_dani", "toca_raquel", "toca_julian", "toca_tarta", "toca_pilar", "toca_nomina"} | {f"soy_{r.lower()}" for r in RANGOS[1:]}
 DIAS = {"lunes", "martes", "miércoles", "jueves", "viernes"}
 
 # Reacción que se ve según el ánimo del jefe (columna «Ánimo» de por_jefe.csv).
@@ -33,6 +33,7 @@ COLORES = {
     "Mari Tere": "#b0578d", "Charo": "#b4632d", "Toni": "#46708f", "Dani": "#5f8f7a",
     "Raquel": "#a83a5c", "Paco": "#76683a", "Técnico": "#5c6470",
     "Julián": "#356a8a", "Nuria": "#9a5f86", "Victoria": "#5a4fa0", "Candidato": "#3d7f6f",
+    "Pilar": "#b03a3a", "Inma": "#4f6d4a", "Elena": "#4a4f6d", "Carmen": "#c07a2a", "Quique": "#8a8f99",
 }
 
 errores = []

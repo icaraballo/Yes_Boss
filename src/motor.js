@@ -16,7 +16,7 @@ const VUELVE=.3;                          // probabilidad de que salga algo que 
 const DEL_CARGO=.4;                     // probabilidad de que salga algo sin estrenar de lo más alto a lo que has llegado
 const SE_PASA=.35;                       // probabilidad de que cada persona «de paso» aparezca en una partida
 // De cada pareja de historias, en cada partida toca una.
-const SORTEO=[["toca_dani","toca_raquel"],["toca_julian","toca_tarta"]];
+const SORTEO=[["toca_dani","toca_raquel"],["toca_julian","toca_tarta"],["toca_pilar","toca_nomina"]];
 const DIA_INVISIBLE=20;                   // si al acabar este día no eres CEO, final «invisible»
 const SEMANA=["lunes","martes","miércoles","jueves","viernes"];
 
