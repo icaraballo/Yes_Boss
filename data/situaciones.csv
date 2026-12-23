@@ -1,35 +1,64 @@
-ID,Rango,Tema,Quién escribe,Variante 1,Variante 2,Variante 3
-S01,Becario,Saludo,Cualquiera,Buenos días 👋,"Hola, ¿ya estás conectado?","Buenas, ¿qué tal el finde?"
-S02,Becario,Quedarse tarde,Cualquiera,¿Puedes quedarte hoy un poco más?,"Esto habría que tenerlo hoy, ¿te animas?",¿Te importa echar una horita extra?
-S03,Becario,Error tuyo,Cualquiera,"Oye, el Excel que mandaste tiene un error",Los totales del informe no cuadran,¿Revisaste lo que enviaste ayer?
-S04,Becario,Reunión,Cualquiera,Te he metido en la reunión de las 9:00,¿Te unes a la call de seguimiento?,¿Hacemos un punto rápido?
-S05,Becario,Idea mala del jefe,Cualquiera,Se me ha ocurrido hacer el inventario en papel,¿Y si mandamos los informes por fax?,Propongo una reunión diaria de 1 h para ahorrar tiempo
-S06,Becario,Mérito robado,Cualquiera,Gran trabajo de Iker con el informe 👏,Gracias a Iker por los datos de ayer,"Iker, el cliente está encantado con tu análisis"
-S07,Becario,Viernes por la tarde,Cualquiera,¿Me miras esto antes del lunes?,Viernes 17:55: una cosita rápida…,"Antes de irte, ¿puedes revisar esto?"
-S08,Becario,Cumpleaños del jefe,Marta,Hoy es el cumple de Ramírez 🎂,"¡Felicitemos a Ramírez, que cumple años!",Hay tarta en la cocina por el cumple de Ramírez
-S09,Becario,Vacaciones,Cualquiera,¿Vacaciones la semana del cierre?,He visto tu solicitud de vacaciones…,¿Seguro que es buen momento para irte?
-S10,Becario,Algo que no sabes,Cualquiera,¿Sabes hacer una tabla dinámica?,¿Controlas Power BI?,¿Me montas una macro para esto?
-F01,Becario,Primer contacto,Fernando Aguirre,"Buenos días. Soy Fernando Aguirre, director del área.","Le escribo para presentarme: Fernando Aguirre, dirección.",Buenos días. Entiendo que usted es el nuevo becario.
-F02,Becario,(Seguimiento) Corrección de trato,Fernando Aguirre,"Don Fernando, por favor.",Aquí nos tratamos de usted.,Le ruego más formalidad.
-F03,Junior,Informe en papel,Fernando Aguirre,Necesito el informe impreso y encuadernado.,"Tráigame el informe en papel, no leo pantallas.","Imprima el informe, por favor. A doble cara no."
-F04,Junior,(Seguimiento) Impresora rota,Fernando Aguirre,Pues arréglela.,¿Y a qué espera para avisar a mantenimiento?,Eso no es excusa.
-F05,Junior,Cena de empresa,Fernando Aguirre,Espero verle en la cena de Navidad.,"La cena de empresa es obligatoria, por cierto.",¿Asistirá usted a la cena anual?
-SO01,Becario,Teambuilding,Sonia,¡¡Equipo!! 🎉 Este viernes hacemos escape room 🔐,¡Planazo! Paintball el sábado para fortalecer lazos 💪,¡Os he apuntado a todos a yoga a las 8:00! 🧘
-SO02,Becario,(Seguimiento) Falta de actitud,Sonia,"Esto es por el equipo, no por las horas 🙂",Noto poca energía por tu parte 😕,Aquí somos una familia ❤️
-SO03,Becario,¿Cómo te sientes?,Sonia,¿Cómo te sientes en el equipo? 🤗,¡Cuéntame tu mood de esta semana! 🌈,"Del 1 al 10, ¿cuánto vibras con el proyecto? ✨"
-SO04,Junior,Idea loca,Sonia,¡¿Y si lanzamos una app en dos semanas?! 🚀,Idea: ¡vamos a hacer un TikTok de la empresa! 📱,¡Propongo cambiar todo el logo esta semana! 🎨
-SO05,Junior,Viernes de logros,Sonia,¡Comparte tu logro de la semana! 🏆,Momento #WinsDelViernes 🎉,¿Qué has celebrado esta semana? 🥳
-G01,Becario,¿Estás?,Gorka,¿Estás?,¿Estás conectado?,"Te veo en verde, ¿estás?"
-G02,Becario,(Seguimiento) Urgente,Gorka,Necesito el informe. Ya.,¿Cómo va lo mío? Urge.,¿Tienes ya lo que te pedí hace 5 minutos?
-G03,Junior,En copia de todo,Gorka,"Ponme en copia de todo, por favor.",A partir de hoy quiero ver todos tus correos.,Quiero estar en copia hasta del pedido del café.
-G04,Junior,(Seguimiento) Resumen tarde,Gorka,Son las 18:05 y no tengo el resumen.,¿Y el resumen diario?,Ayer no llegó el resumen.
-G05,Junior,Fin de semana,Gorka,Domingo 22:00: ¿has visto mi correo?,Sábado: una cosa rápida 👇,"Sé que es domingo, pero…"
-B01,Becario,Gasto raro,Beatriz,¿Por qué has pedido 3 cajas de bolígrafos?,He visto un gasto de 40 € en post-its.,¿Quién ha autorizado el café de cápsulas?
-B02,Junior,Recorte del 10 %,Beatriz,Necesito el presupuesto del trimestre recortado un 10 %.,Recorta un 10 % sin tocar personal.,¿Dónde podemos ahorrar un 10 %?
-B03,Junior,Excel sin fórmulas,Beatriz,Tu Excel tiene valores pegados en vez de fórmulas.,¿Por qué hay números escritos a mano en el modelo?,El total no se actualiza al cambiar los datos.
-B04,Junior,Ticket perdido,Beatriz,¿La comida con el cliente la pagaste tú?,Me falta el ticket de la comida del jueves.,Hay un gasto de restaurante sin justificar.
-R01,Junior,Presumir,Ramírez,Este sábado juego al golf con el director 🏌️,¿Tú juegas al pádel?,"Me he comprado un coche nuevo, ¿lo has visto?"
-R02,Junior,Presentación,Ramírez,Mañana presento tu análisis al comité.,Voy a presentar tus datos como trabajo del equipo.,El comité verá mañana tu informe (con mi nombre).
-R03,Junior,(Seguimiento) No hace falta,Ramírez,No hace falta que vengas.,Mejor lo presento yo solo.,Es una reunión de nivel.
-L01,Junior,Prioridades,Laura,Tienes 3 tareas urgentes. Ordénalas y dime plazos.,¿Qué vas a entregar esta semana?,Necesito tu planificación para mañana.
-L02,Junior,Reunión cancelada,Laura,Cancelo la reunión: se resuelve por correo.,"No hace falta reunirse, manda los datos.",Reunión anulada. Avanzad cada uno.
+ID,Rango,Tema,Quién escribe,Clase,Si,Una vez,Variante 1,Variante 2,Variante 3
+S01,Becario,Saludo,Cualquiera,,lunes,,Buenos días 👋,"Hola, ¿ya estás conectado?","Buenas, ¿qué tal el finde?"
+S02,Becario,Quedarse tarde,Cualquiera,,,,¿Puedes quedarte hoy un poco más?,"Esto habría que tenerlo hoy, ¿te animas?",¿Te importa echar una horita extra?
+S03,Becario,Error tuyo,Cualquiera,,,,"Oye, el Excel que mandaste tiene un error",Los totales del informe no cuadran,¿Revisaste lo que enviaste ayer?
+S04,Becario,Reunión,Cualquiera,,,,Te he metido en la reunión de las 9:00,¿Te unes a la call de seguimiento?,¿Hacemos un punto rápido?
+S05,Becario,Idea mala del jefe,Cualquiera,,,,Se me ha ocurrido hacer el inventario en papel,¿Y si mandamos los informes por fax?,Propongo una reunión diaria de 1 h para ahorrar tiempo
+S06,Becario,Mérito robado,Cualquiera,,,,Gran trabajo de Iker con el informe 👏,Gracias a Iker por los datos de ayer,"Iker, el cliente está encantado con tu análisis"
+S07,Becario,Viernes por la tarde,Cualquiera,,viernes,,¿Me miras esto antes del lunes?,Viernes 17:55: una cosita rápida…,"Antes de irte, ¿puedes revisar esto?"
+S08,Becario,Cumpleaños del jefe,Marta,,,sí,Hoy es el cumple de Ramírez 🎂,"¡Felicitemos a Ramírez, que cumple años!",Hay tarta en la cocina por el cumple de Ramírez
+S09,Becario,Vacaciones,Cualquiera,,,,¿Vacaciones la semana del cierre?,He visto tu solicitud de vacaciones…,¿Seguro que es buen momento para irte?
+S10,Becario,Algo que no sabes,Cualquiera,,,,¿Sabes hacer una tabla dinámica?,¿Controlas Power BI?,¿Me montas una macro para esto?
+F01,Becario,Primer contacto,Fernando Aguirre,,,sí,"Buenos días. Soy Fernando Aguirre, director del área.","Le escribo para presentarme: Fernando Aguirre, dirección.",Buenos días. Entiendo que usted es el nuevo becario.
+F02,Becario,Corrección de trato,Fernando Aguirre,seguimiento,,,"Don Fernando, por favor.",Aquí nos tratamos de usted.,Le ruego más formalidad.
+F03,Junior,Informe en papel,Fernando Aguirre,,,,Necesito el informe impreso y encuadernado.,"Tráigame el informe en papel, no leo pantallas.","Imprima el informe, por favor. A doble cara no."
+F04,Junior,Impresora rota,Fernando Aguirre,seguimiento,,,Pues arréglela.,¿Y a qué espera para avisar a mantenimiento?,Eso no es excusa.
+F05,Junior,Cena de empresa,Fernando Aguirre,,,,Espero verle en la cena de Navidad.,"La cena de empresa es obligatoria, por cierto.",¿Asistirá usted a la cena anual?
+SO01,Becario,Teambuilding,Sonia,,,sí,¡¡Equipo!! 🎉 Este viernes hacemos escape room 🔐,¡Planazo! Paintball el sábado para fortalecer lazos 💪,¡Os he apuntado a todos a yoga a las 8:00! 🧘
+SO02,Becario,Falta de actitud,Sonia,seguimiento,,,"Esto es por el equipo, no por las horas 🙂",Noto poca energía por tu parte 😕,Aquí somos una familia ❤️
+SO03,Becario,¿Cómo te sientes?,Sonia,,,,¿Cómo te sientes en el equipo? 🤗,¡Cuéntame tu mood de esta semana! 🌈,"Del 1 al 10, ¿cuánto vibras con el proyecto? ✨"
+SO04,Junior,Idea loca,Sonia,,,,¡¿Y si lanzamos una app en dos semanas?! 🚀,Idea: ¡vamos a hacer un TikTok de la empresa! 📱,¡Propongo cambiar todo el logo esta semana! 🎨
+SO05,Junior,Viernes de logros,Sonia,,viernes,,¡Comparte tu logro de la semana! 🏆,Momento #WinsDelViernes 🎉,¿Qué has celebrado esta semana? 🥳
+G01,Becario,¿Estás?,Gorka,,,,¿Estás?,¿Estás conectado?,"Te veo en verde, ¿estás?"
+G02,Becario,Urgente,Gorka,seguimiento,,,Necesito el informe. Ya.,¿Cómo va lo mío? Urge.,¿Tienes ya lo que te pedí hace 5 minutos?
+G03,Junior,En copia de todo,Gorka,,,,"Ponme en copia de todo, por favor.",A partir de hoy quiero ver todos tus correos.,Quiero estar en copia hasta del pedido del café.
+G04,Junior,Resumen tarde,Gorka,seguimiento,,,Son las 18:05 y no tengo el resumen.,¿Y el resumen diario?,Ayer no llegó el resumen.
+G05,Junior,Fin de semana,Gorka,,,,Domingo 22:00: ¿has visto mi correo?,Sábado: una cosa rápida 👇,"Sé que es domingo, pero…"
+B01,Becario,Gasto raro,Beatriz,,,,¿Por qué has pedido 3 cajas de bolígrafos?,He visto un gasto de 40 € en post-its.,¿Quién ha autorizado el café de cápsulas?
+B02,Junior,Recorte del 10 %,Beatriz,,,,Necesito el presupuesto del trimestre recortado un 10 %.,Recorta un 10 % sin tocar personal.,¿Dónde podemos ahorrar un 10 %?
+B03,Junior,Excel sin fórmulas,Beatriz,,,,Tu Excel tiene valores pegados en vez de fórmulas.,¿Por qué hay números escritos a mano en el modelo?,El total no se actualiza al cambiar los datos.
+B04,Junior,Ticket perdido,Beatriz,,,,¿La comida con el cliente la pagaste tú?,Me falta el ticket de la comida del jueves.,Hay un gasto de restaurante sin justificar.
+R01,Junior,Presumir,Ramírez,,,,Este sábado juego al golf con el director 🏌️,¿Tú juegas al pádel?,"Me he comprado un coche nuevo, ¿lo has visto?"
+R02,Junior,Presentación,Ramírez,,,,Mañana presento tu análisis al comité.,Voy a presentar tus datos como trabajo del equipo.,El comité verá mañana tu informe (con mi nombre).
+R03,Junior,No hace falta,Ramírez,seguimiento,,,No hace falta que vengas.,Mejor lo presento yo solo.,Es una reunión de nivel.
+L01,Junior,Prioridades,Laura,,,,Tienes 3 tareas urgentes. Ordénalas y dime plazos.,¿Qué vas a entregar esta semana?,Necesito tu planificación para mañana.
+L02,Junior,Reunión cancelada,Laura,,,,Cancelo la reunión: se resuelve por correo.,"No hace falta reunirse, manda los datos.",Reunión anulada. Avanzad cada uno.
+G06,Becario,¿Has leído mi correo?,Gorka,,,,¿Has leído mi correo?,Te he mandado un correo. Te aviso por aquí por si no lo ves.,¿Te ha llegado el correo en el que te pregunto si te llegó el anterior?
+G07,Becario,El puntito amarillo,Gorka,,,,Llevas 6 minutos sin moverte en el chat.,Sales como ausente.,¿Dónde estás? El puntito está amarillo.
+G08,Becario,"El baño, planificado",Gorka,,avisa_bano,sí,Son las 11:00. Ayer fuiste al baño a esta hora.,No me has avisado del baño hoy.,¿Hoy no vas al baño? Es para organizarme.
+G09,Becario,Dame un porcentaje,Gorka,,,,¿Cuánto te queda?,¿En qué porcentaje vas?,Dame un porcentaje. El que sea.
+G10,Becario,Te llamo,Gorka,,,,Te llamo.,Te he llamado. ¿No lo oyes?,Te estoy llamando ahora mismo.
+G11,Becario,Tu cursor,Gorka,,,,Te veo en el documento. No escribes.,Tu cursor lleva un minuto quieto.,¿Por qué has borrado esa coma?
+G12,Becario,La prerreunión,Gorka,,,,"A las 10:00, reunión para preparar la reunión de las 11:00.",Te he convocado a la prerreunión.,Antes de la reunión nos reunimos.
+G13,Becario,Gorka se va de vacaciones,Gorka,,,sí,Mañana me voy de vacaciones. Estaré conectado.,Cojo dos días libres. No cambia nada.,Voy a estar fuera. Escríbeme igual.
+G14,Becario,Gorka en la playa,Gorka,seguimiento,,,Estoy en la playa. ¿Qué tal todo?,Llevo 40 minutos sin un mensaje. ¿Se ha caído el servidor?,Te escribo desde la toalla. ¿Novedades?
+G15,Junior,Dos espacios seguidos,Gorka,,,,En tu correo has puesto «Un saludo». Yo pongo «Saludos».,Tu correo tenía dos espacios seguidos.,He corregido tu correo de ayer. Ya estaba enviado.
+G16,Junior,El Excel de los Excel,Gorka,,,,Quiero un Excel con el estado de los Excel.,He creado una tabla para controlar las tablas.,Rellena el seguimiento del seguimiento.
+G17,Junior,Delegar,Gorka,,,,Voy a delegar en ti. Te escribo cada 10 minutos.,Confío en ti. Mándame pruebas.,Esto es todo tuyo. Enséñamelo antes de empezar.
+G18,Junior,Son las 2:14,Gorka,,,,Son las 2:14. ¿Estás?,He tenido una idea. No duermo.,No contestes ahora. ¿Por qué no contestas?
+G19,Junior,Un momento humano,Gorka,,humano,sí,Oye. El otro día me preguntaste si estaba bien.,Nadie me pregunta cómo estoy. Solo lo digo.,Una cosa personal. Rápida.
+G20,Becario,Trama del informe 1,Gorka,,,sí,Necesito un informe de 40 páginas. Cada día.,"A partir de hoy, informe diario. 40 páginas.","Quiero un informe de todo. 40 páginas, con anexos."
+G21,Becario,Trama del informe 2,Gorka,seguimiento,,,Informe recibido hace 4 segundos. Leído. Perfecto.,Ya he visto el informe. Muy buena la página 40.,He leído el informe entero. Correcto.
+G22,Becario,Trama del informe 3,Gorka,seguimiento,,,¿Y el informe de hoy?,Falta el informe. Son las 16:31.,Informe. Hoy. Ya.
+G23,Becario,Trama del informe 4 (croquetas),Gorka,seguimiento,,,Dirección pregunta por la página 17 del informe.,En el comité me hablan de unas croquetas. No sé por qué.,¿Por qué me piden la receta en el comité?
+G24,Becario,Trama del informe 4 (repetido),Gorka,seguimiento,,,Me dicen que tus dos últimos informes son iguales.,El informe de ayer llevaba dentro la fecha de anteayer.,Beatriz dice que me has mandado el mismo informe dos veces.
+G25,Becario,Trama del informe 4 (sin trampas),Gorka,seguimiento,,,He pensado en el informe. Que sean 60 páginas.,Estoy muy contento con el informe. No preguntes por qué.,El informe diario pasa a semanal. Uno cada día de la semana.
+G26,Junior,El secreto del informe,Gorka,,secreto_gorka,sí,Sobre lo del informe. Lo nuestro.,¿Has contado a alguien lo del informe?,"Lo de que no lo abro. Nadie lo sabe, ¿no?"
+G27,Junior,214 correos,Gorka,,copia_todo,sí,Estoy en copia en 214 correos. ¿Cuál es el importante?,¿Por qué me llega el menú del comedor?,Tengo 300 correos tuyos sin leer.
+G28,Becario,"Viernes, 17:58",Gorka,,viernes,,"Viernes, 17:58. Te quedan dos minutos. Perfecto.",Antes de irte: una cosa de tres horas.,¿Te vas ya? Si son solo las 18:00.
+DG1,Becario,Duelo 1,Gorka,duelo,,,¿Estás?,¿Estás ya?,Pregunta uno: ¿estás?
+DG2,Becario,Duelo 2,Gorka,duelo,,,¿Hora de entrega?,¿Cuándo lo tengo?,Dime una hora.
+DG3,Becario,Duelo 3,Gorka,duelo,,,¿Quién está en copia?,Ese correo de ayer. ¿En copia?,Nombres. ¿Quién va en copia?
+DG4,Becario,Duelo 4,Gorka,duelo,,,¿Porcentaje?,¿En cuánto vas?,Número. Ya.
+DG5,Becario,Duelo 5,Gorka,duelo,,,¿Qué hacías entre las 10:02 y las 10:09?,De 10:02 a 10:09. Explícate.,Hay un hueco a las 10:02. ¿Qué era?
+DG6,Becario,Duelo 6,Gorka,duelo,,,Última. ¿Te escribo mucho?,Última pregunta. ¿Soy pesado?,La última. ¿Demasiados mensajes?

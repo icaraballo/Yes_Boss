@@ -2,22 +2,34 @@
 
 Uso:  python tools/build_data.py
 
-Los CSV son las pestañas del banco de frases (la hoja de Claude) descargadas
-como CSV. Mantén los mismos nombres de archivo y de columnas.
+Si algo no casa (una respuesta sin situación, un nombre mal escrito…) lo dice y
+no toca src/data.js. El formato de cada CSV está explicado en el README.
 """
 import csv
 import json
+import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 OUT = ROOT / "src" / "data.js"
 
+RANGOS = ["Becario", "Junior", "Senior", "Responsable", "Director", "CEO"]
+TIPOS = {"Profesional", "Pelota", "Mixto", "Neutro", "Borde"}
+CLASES = {"", "seguimiento", "duelo"}
+DIAS = {"lunes", "martes", "miércoles", "jueves", "viernes"}
+
+# Reacción que se ve según el ánimo del jefe (columna «Ánimo» de por_jefe.csv).
+REACCION = {2: "❤️", 1: "👍", 0: "Visto", -1: "😐", -2: "😮", -3: "😮"}
+
 # Color del avatar de cada personaje. Uno nuevo sin color sale en gris.
 COLORES = {
     "Ramírez": "#c0563b", "Laura": "#2f7a6b", "Iker": "#6a7d2b", "Marta": "#8a5aa8",
     "Fernando Aguirre": "#3c4a63", "Sonia": "#d0487a", "Gorka": "#b88a1c", "Beatriz": "#1f6fb2",
 }
+
+errores = []
 
 
 def leer(nombre):
@@ -26,60 +38,146 @@ def leer(nombre):
 
 
 def num(v):
-    v = (v or "0").replace(",", ".")
-    n = float(v)
+    n = float((v or "0").replace(",", "."))
     return int(n) if n.is_integer() else n
+
+
+def puntos_segun_animo(merito, peloteo, animo, personaje):
+    """Ajusta la puntuación general para que vaya en la dirección del ánimo del jefe."""
+    if animo == 0:
+        return 0, 0
+    if animo > 0:
+        m, p = max(merito, 0), max(peloteo, 0)
+        return (m, p) if m * personaje["xm"] + p * personaje["xp"] > 0 else (1, p)
+    m, p = min(merito, 0), min(peloteo, 0)
+    return min(m, -2 if animo <= -2 else -1), p
 
 
 def main():
     personajes = {}
     for p in leer("personajes.csv"):
-        personajes[p["Personaje"]] = [p["Rol"], num(p["x Mérito"]), num(p["x Peloteo"]),
-                                      COLORES.get(p["Personaje"], "#6b6b80")]
+        personajes[p["Personaje"]] = {
+            "rol": p["Rol"], "xm": num(p["x Mérito"]), "xp": num(p["x Peloteo"]),
+            "color": COLORES.get(p["Personaje"], "#6b6b80"), "reacciona": p["Reacciona"] != "no",
+        }
 
-    situaciones = []
+    respuestas = leer("respuestas.csv")
+    recuerdos = {f for r in respuestas for f in r["Recuerda"].split()}
+
+    situaciones = {}
     for s in leer("situaciones.csv"):
-        fila = [s["ID"], s["Rango"], s["Quién escribe"], s["Variante 1"], s["Variante 2"], s["Variante 3"]]
-        if s["Tema"].lower().startswith("(seguimiento)"):
-            fila.append(1)
-        situaciones.append(fila)
+        i = s["ID"]
+        if i in situaciones:
+            errores.append(f"{i}: ID repetido")
+        if s["Rango"] not in RANGOS:
+            errores.append(f"{i}: rango desconocido '{s['Rango']}'")
+            continue
+        if s["Clase"] not in CLASES:
+            errores.append(f"{i}: clase desconocida '{s['Clase']}'")
+        if s["Quién escribe"] != "Cualquiera" and s["Quién escribe"] not in personajes:
+            errores.append(f"{i}: personaje desconocido '{s['Quién escribe']}'")
+        for c in s["Si"].split():
+            if c not in DIAS and c.lstrip("!") not in recuerdos:
+                errores.append(f"{i}: ninguna respuesta recuerda '{c}'")
+        variantes = [s[f"Variante {n}"] for n in (1, 2, 3)]
+        if not all(variantes):
+            errores.append(f"{i}: faltan variantes")
+        situaciones[i] = {
+            "id": i, "rango": RANGOS.index(s["Rango"]), "quien": s["Quién escribe"], "clase": s["Clase"],
+            "si": s["Si"].split(), "unaVez": s["Una vez"] == "sí", "variantes": variantes, "respuestas": [],
+        }
 
-    respuestas = [[r["Situación"], r["Respuesta"], r["Tipo"], num(r["Mérito"]), num(r["Peloteo"]),
-                   r["Reacción"], r["Réplica"], r["Lleva a"]] for r in leer("respuestas.csv")]
-
-    replicas = leer("replicas_por_jefe.csv")
-    jefes = [c for c in replicas[0].keys() if c not in ("Situación", "Respuesta")] if replicas else []
-    rj = {f'{r["Situación"]}|{r["Respuesta"]}': [r[j] for j in jefes] for r in replicas}
-
-    # Comprobaciones básicas para pillar errores al editar la hoja
-    ids = {s[0] for s in situaciones}
-    avisos = []
+    por_clave = {}
     for r in respuestas:
-        if r[0] not in ids:
-            avisos.append(f"Respuesta de una situación que no existe: {r[0]} · {r[1]}")
-        if r[7] and r[7] not in ids:
-            avisos.append(f"'Lleva a' apunta a una situación que no existe: {r[7]}")
-    for s in situaciones:
-        if s[2] != "Cualquiera" and s[2] not in personajes:
-            avisos.append(f"{s[0]}: personaje desconocido '{s[2]}'")
-        if sum(1 for r in respuestas if r[0] == s[0]) < 4:
-            avisos.append(f"{s[0]}: tiene menos de 4 respuestas")
-    for j in jefes:
-        if j not in personajes:
-            avisos.append(f"Réplicas por jefe: columna '{j}' no está en personajes.csv")
+        donde = f"{r['Situación']} · {r['Respuesta']}"
+        if r["Situación"] not in situaciones:
+            errores.append(f"Respuesta de una situación que no existe: {donde}")
+            continue
+        if r["Tipo"] not in TIPOS:
+            errores.append(f"{donde}: tipo desconocido '{r['Tipo']}'")
+        lleva = None
+        if r["Lleva a"]:
+            m = re.fullmatch(r"(\w+)(?:@(\d+))?", r["Lleva a"])
+            if not m or situaciones.get(m[1], {}).get("clase") != "seguimiento":
+                errores.append(f"{donde}: 'Lleva a' tiene que ser una situación de clase seguimiento")
+            else:
+                lleva = {"id": m[1], "dias": int(m[2] or 0)}
+        nueva = {
+            "texto": r["Respuesta"], "tipo": r["Tipo"], "m": num(r["Mérito"]), "p": num(r["Peloteo"]),
+            "reaccion": r["Reacción"], "replica": r["Réplica"], "lleva": lleva,
+            "recuerda": r["Recuerda"].split(), "aviso": r["Aviso"] == "sí", "jefes": {},
+        }
+        if (r["Situación"], r["Respuesta"]) in por_clave:
+            errores.append(f"{donde}: respuesta repetida")
+        por_clave[r["Situación"], r["Respuesta"]] = nueva
+        situaciones[r["Situación"]]["respuestas"].append(nueva)
 
+    jefes = []
+    for r in leer("por_jefe.csv"):
+        donde = f"por_jefe.csv, {r['Situación']} · {r['Respuesta']} · {r['Jefe']}"
+        base = por_clave.get((r["Situación"], r["Respuesta"]))
+        if not base or r["Jefe"] not in personajes:
+            errores.append(f"{donde}: no casa con ninguna respuesta o personaje")
+            continue
+        animo = int(r["Ánimo"])
+        if animo not in REACCION:
+            errores.append(f"{donde}: el ánimo va de -3 a 2")
+            continue
+        m, p = puntos_segun_animo(base["m"], base["p"], animo, personajes[r["Jefe"]])
+        base["jefes"][r["Jefe"]] = {"m": m, "p": p, "reaccion": REACCION[animo],
+                                    "replica": r["Réplica"], "aviso": animo == -3}
+        if r["Jefe"] not in jefes:
+            jefes.append(r["Jefe"])
+
+    destinos = {r["lleva"]["id"] for r in por_clave.values() if r["lleva"]}
+    for i, s in situaciones.items():
+        if len(s["respuestas"]) < 4:
+            errores.append(f"{i}: tiene menos de 4 respuestas")
+        if s["clase"] == "seguimiento" and i not in destinos:
+            errores.append(f"{i}: es un seguimiento y ninguna respuesta lleva a él")
+        if s["quien"] == "Cualquiera":
+            for r in s["respuestas"]:
+                faltan = [j for j in jefes if j not in r["jefes"]]
+                if faltan:
+                    errores.append(f"{i} · {r['texto']}: falta en por_jefe.csv {', '.join(faltan)}")
+
+    duelos = []
+    for d in leer("duelos.csv"):
+        rondas = [i for i, s in situaciones.items() if s["clase"] == "duelo" and s["quien"] == d["Jefe"]]
+        if len(rondas) < int(d["Aciertos"]) or d["Para"] not in RANGOS:
+            errores.append(f"duelos.csv, {d['Jefe']}: faltan rondas o el rango está mal")
+            continue
+        duelos.append({"jefe": d["Jefe"], "para": RANGOS.index(d["Para"]), "segundos": int(d["Segundos"] or 0),
+                       "aciertos": int(d["Aciertos"]), "entrada": d["Entrada"], "victoria": d["Victoria"],
+                       "derrota": d["Derrota"], "rondas": rondas})
+
+    finales = {f["ID"]: {"clase": f["Clase"], "jefe": f["Jefe"], "titulo": f["Título"], "texto": f["Texto"]}
+               for f in leer("finales.csv")}
+
+    avisos = {"respuesta": [], "dia": [], "duelo": []}
+    for a in leer("avisos.csv"):
+        if a["Motivo"] not in avisos:
+            errores.append(f"avisos.csv: motivo desconocido '{a['Motivo']}'")
+        else:
+            avisos[a["Motivo"]].append(a["Texto"])
+    if not all(avisos.values()):
+        errores.append("avisos.csv: falta algún motivo")
+
+    if errores:
+        print("No se ha generado nada. Hay que corregir:")
+        for e in errores:
+            print(" -", e)
+        sys.exit(1)
+
+    datos = {"rangos": RANGOS, "personajes": personajes, "jefes": jefes, "situaciones": situaciones,
+             "duelos": duelos, "avisos": avisos, "finales": finales}
     js = "// Generado por tools/build_data.py a partir de data/*.csv. No editar a mano.\n"
-    js += f"const P={json.dumps(personajes, ensure_ascii=False)};\n"
-    js += f"const JEFES={json.dumps(jefes, ensure_ascii=False)};\n"
-    js += f"const S={json.dumps(situaciones, ensure_ascii=False)};\n"
-    js += f"const R={json.dumps(respuestas, ensure_ascii=False)};\n"
-    js += f"const RJ={json.dumps(rj, ensure_ascii=False)};\n"
-    OUT.write_text(js, encoding="utf-8")
-
-    print(f"OK: {len(personajes)} personajes, {len(situaciones)} situaciones, "
-          f"{len(respuestas)} respuestas, {len(rj)} réplicas por jefe -> {OUT.relative_to(ROOT)}")
-    for a in avisos:
-        print("AVISO:", a)
+    js += f"const DATOS={json.dumps(datos, ensure_ascii=False, separators=(',', ':'))};\n"
+    js += "if(typeof module!==\"undefined\")module.exports=DATOS;\n"
+    with open(OUT, "w", encoding="utf-8", newline="\n") as f:
+        f.write(js)
+    print(f"OK: {len(personajes)} personajes, {len(situaciones)} situaciones, {len(por_clave)} respuestas, "
+          f"{len(duelos)} duelos, {len(finales)} finales -> {OUT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

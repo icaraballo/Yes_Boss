@@ -1,0 +1,160 @@
+// Las reglas del juego, sin nada de pantalla. Lo usan src/game.js y tools/simular.js.
+// Todas las funciones reciben la partida (st) y son las únicas que la cambian.
+const Motor=(()=>{
+const D=typeof DATOS!=="undefined"?DATOS:require("./data.js");
+
+const ESCALONES=[5,6,7,8,9,0];            // por rango; CEO no tiene
+const NECESITA=r=>({m:8+8*r,p:6+8*r});  // mérito y peloteo para ascender
+// Una respuesta tan mala como esto cuesta un aviso. Cuanto más arriba, menos se perdona.
+const PACIENCIA=[4,3,2.5,2,2];
+const POR_DIA=8;                          // mensajes por día
+const MAX_AVISOS=3;
+const DIA_INVISIBLE=20;                   // si al acabar este día no eres CEO, final «invisible»
+const SEMANA=["lunes","martes","miércoles","jueves","viernes"];
+
+const azar=a=>a[Math.floor(Math.random()*a.length)];
+const baraja=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const diaSemana=st=>SEMANA[(st.dia-1)%5];
+
+function nuevaPartida(){
+  return {rango:0,escalon:0,m:0,p:0,avisos:0,mensajes:0,hoy:0,dia:1,hoyM:0,hoyP:0,
+    usos:{},ultimas:[],ultimoJefe:null,recuerdos:[],agenda:[],duelo:null,
+    tipos:{},peor:null,fin:null};
+}
+
+function cumple(st,s){
+  return s.rango<=st.rango&&!(s.unaVez&&st.usos[s.id])&&s.si.every(c=>
+    SEMANA.includes(c)?c===diaSemana(st):c[0]==="!"?!st.recuerdos.includes(c.slice(1)):st.recuerdos.includes(c));
+}
+
+// Primero lo que menos ha salido, y repartiendo entre quienes escriben para que nadie acapare.
+function sortea(st){
+  const posibles=Object.values(D.situaciones).filter(s=>!s.clase&&cumple(st,s)&&!st.ultimas.includes(s.id));
+  const usos=s=>st.usos[s.id]||0;
+  const menos=Math.min(...posibles.map(usos));
+  const porJefe={};
+  for(const s of posibles)if(usos(s)===menos)(porJefe[s.quien]=porJefe[s.quien]||[]).push(s);
+  let quienes=Object.keys(porJefe);
+  if(quienes.length>1)quienes=quienes.filter(q=>q!==st.ultimoJefe);
+  // «Cualquiera» son muchos jefes a la vez: pesa más.
+  return azar(porJefe[azar(quienes.flatMap(q=>q==="Cualquiera"?[q,q,q]:[q]))]);
+}
+
+// Lo siguiente que pasa: {tipo:"mensaje"|"dia", …}
+function siguiente(st){
+  if(st.duelo){
+    const s=D.situaciones[st.duelo.rondas[st.duelo.ronda]];
+    return mensaje(st,s,st.duelo.reglas.jefe,null);
+  }
+  const toca=st.agenda.findIndex(a=>a.dia<=st.dia);
+  // Lo que sigue a la respuesta anterior va antes que el fin del día.
+  if(st.hoy>=POR_DIA&&!(toca>=0&&st.agenda[toca].seguido))return finDelDia(st);
+  if(toca>=0){const [a]=st.agenda.splice(toca,1);return mensaje(st,D.situaciones[a.id],a.quien,a.dicho)}
+  const s=sortea(st);
+  const jefes=D.jefes.filter(j=>j!==st.ultimoJefe);
+  return mensaje(st,s,s.quien==="Cualquiera"?azar(jefes):s.quien,null);
+}
+
+function mensaje(st,s,quien,dicho){
+  st.usos[s.id]=(st.usos[s.id]||0)+1;
+  if(!s.clase){st.ultimas.push(s.id);if(st.ultimas.length>8)st.ultimas.shift()}
+  st.ultimoJefe=quien;
+  return {tipo:"mensaje",quien,texto:azar(s.variantes.filter(t=>t!==dicho)),
+    opciones:baraja(s.respuestas).slice(0,4).map(r=>valora(r,quien)),
+    segundos:st.duelo?st.duelo.reglas.segundos:0};
+}
+
+// Lo que vale una respuesta para quien la recibe.
+function valora(r,quien){
+  const per=D.personajes[quien],v={...r,...(r.jefes[quien]||{})};
+  let m=v.m*per.xm,p=v.p*per.xp;
+  if(quien==="Marta"&&r.tipo==="Borde"){if(m<0)m*=2;if(p<0)p*=2}
+  const reaccion=per.reacciona||!v.reaccion||v.reaccion==="—"?v.reaccion:"Visto";
+  return {texto:r.texto,tipo:r.tipo,m,p,total:m+p,reaccion,replica:v.replica==="—"?"":v.replica,
+    lleva:r.lleva,recuerda:r.recuerda,aviso:v.aviso};
+}
+
+// Aplica la respuesta (null si se ha acabado el tiempo en un duelo) y devuelve lo que ocurre.
+function responde(st,msg,r){
+  const hechos=[];
+  if(st.duelo){respondeDuelo(st,r,hechos);return hechos}
+  st.m+=r.m;st.p+=r.p;st.hoyM+=r.m;st.hoyP+=r.p;st.mensajes++;st.hoy++;
+  st.tipos[r.tipo]=(st.tipos[r.tipo]||0)+1;
+  if(!st.peor||r.total<st.peor.total)st.peor={total:r.total,texto:r.texto,quien:msg.quien};
+  for(const f of r.recuerda)if(!st.recuerdos.includes(f))st.recuerdos.push(f);
+  if(r.lleva)st.agenda.push({id:r.lleva.id,quien:msg.quien,dia:st.dia+r.lleva.dias,seguido:!r.lleva.dias,dicho:r.replica});
+  if(r.aviso||r.total<=-PACIENCIA[st.rango]){aviso(st,msg.quien,"respuesta",hechos);if(st.fin)return hechos}
+  mueve(st,r.total>=3?2:r.total>0?1:r.total<0?-1:0,hechos);
+  return hechos;
+}
+
+function mueve(st,delta,hechos){
+  const alto=ESCALONES[st.rango];
+  if(delta<0&&st.escalon>0){st.escalon--;hechos.push({tipo:"baja"})}
+  if(delta<=0)return;
+  st.escalon=Math.min(alto,st.escalon+delta);
+  if(st.escalon<alto)return;
+  const {m,p}=NECESITA(st.rango),faltaM=st.m<m,faltaP=st.p<p;
+  if(faltaM||faltaP){hechos.push({tipo:"rellano",falta:faltaM&&faltaP?"todo":faltaM?"merito":"peloteo"});return}
+  const duelos=D.duelos.filter(d=>d.para===st.rango+1);
+  if(!duelos.length)return asciende(st,hechos);
+  const reglas=azar(duelos);
+  st.duelo={reglas,rondas:reglas.rondas,ronda:0,aciertos:0};
+  hechos.push({tipo:"duelo",quien:reglas.jefe,texto:reglas.entrada,rondas:reglas.rondas.length,aciertos:reglas.aciertos});
+}
+
+function respondeDuelo(st,r,hechos){
+  const d=st.duelo,bien=!!r&&r.total>0;
+  d.ronda++;if(bien)d.aciertos++;
+  hechos.push({tipo:"ronda",bien,aciertos:d.aciertos,ronda:d.ronda,rondas:d.rondas.length});
+  if(d.ronda<d.rondas.length)return;
+  st.duelo=null;
+  const gana=d.aciertos>=d.reglas.aciertos;
+  hechos.push({tipo:"finDuelo",gana,quien:d.reglas.jefe,texto:gana?d.reglas.victoria:d.reglas.derrota});
+  if(gana)return asciende(st,hechos);
+  st.escalon-=2;
+  aviso(st,d.reglas.jefe,"duelo",hechos);
+}
+
+function asciende(st,hechos){
+  st.rango++;st.escalon=0;
+  hechos.push({tipo:"ascenso",rango:st.rango});
+  if(!ESCALONES[st.rango]){
+    // Depende de cómo has contestado más veces.
+    return acaba(st,(st.tipos.Pelota||0)>(st.tipos.Profesional||0)?"pelota":"currante",hechos);
+  }
+  quitaAviso(st,hechos);
+}
+
+function quitaAviso(st,hechos){if(st.avisos>0){st.avisos--;hechos.push({tipo:"quitaAviso",avisos:st.avisos})}}
+
+function aviso(st,quien,motivo,hechos){
+  st.avisos++;
+  hechos.push({tipo:"aviso",avisos:st.avisos,texto:azar(D.avisos[motivo]).replace("{jefe}",quien)});
+  if(st.avisos<MAX_AVISOS)return;
+  const suyo=quien&&Object.keys(D.finales).find(id=>D.finales[id].clase==="despido"&&D.finales[id].jefe===quien);
+  const n=t=>st.tipos[t]||0;
+  acaba(st,suyo||(n("Borde")>=n("Pelota")&&n("Borde")>=n("Neutro")?"d_borde":n("Pelota")>=n("Neutro")?"d_pelota":"d_gris"),hechos);
+}
+
+function acaba(st,id,hechos){st.fin=id;hechos.push({tipo:"fin",id,...D.finales[id]})}
+
+function finDelDia(st){
+  const m=st.hoyM,p=st.hoyP,hechos=[];let etiqueta;
+  if(m<0&&p<0)etiqueta="Bajo sospecha";
+  else if(m>=6&&p>=6)etiqueta="Lo tiene todo controlado";
+  else if(p>Math.max(1,m)*2)etiqueta="El que siempre dice que sí";
+  else if(m>Math.max(1,p)*2)etiqueta="El currante invisible";
+  else if(m<=0&&p<=0)etiqueta="Uno más de la oficina";
+  else etiqueta="Va haciéndose un hueco";
+  const res={tipo:"dia",dia:st.dia,semana:diaSemana(st),etiqueta,m,p,hechos};
+  if(etiqueta==="Bajo sospecha")aviso(st,null,"dia",hechos);
+  if(etiqueta==="Lo tiene todo controlado")quitaAviso(st,hechos);
+  if(!st.fin&&st.dia>=DIA_INVISIBLE)acaba(st,"invisible",hechos);
+  st.dia++;st.hoy=0;st.hoyM=0;st.hoyP=0;
+  return res;
+}
+
+return {D,ESCALONES,NECESITA,MAX_AVISOS,nuevaPartida,siguiente,responde,diaSemana};
+})();
+if(typeof module!=="undefined")module.exports=Motor;

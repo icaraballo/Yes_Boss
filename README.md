@@ -10,16 +10,26 @@ Abre `index.html` en el navegador. No necesita servidor ni instalar nada.
 
 ```
 index.html              Página del juego (estilos y maquetación)
-src/game.js             Lógica: escalera, puntuación, ramas, fin de día
+src/motor.js            Las reglas: puntuación, memoria, duelos, avisos y finales (sin pantalla)
+src/game.js             La pantalla
 src/data.js             GENERADO a partir de data/*.csv (no editar a mano)
-data/*.csv              Banco de frases: situaciones, respuestas, personajes, réplicas por jefe
+data/*.csv              Todo el contenido
 tools/build_data.py     Convierte los CSV en src/data.js y avisa de errores
+tools/simular.js        Juega miles de partidas para medir el equilibrio
 ```
 
 ## Editar las frases
 
-1. Edita la hoja del banco de frases (o los CSV de `data/` directamente).
-2. Si editas la hoja, descarga cada pestaña como CSV y guárdala en `data/` con el mismo nombre:
-   `situaciones.csv`, `respuestas.csv`, `personajes.csv`, `replicas_por_jefe.csv`.
-3. Ejecuta `python tools/build_data.py`. Te avisa si falta algo (una respuesta sin situación, un "Lleva a" roto, una situación con menos de 4 respuestas…).
-4. Recarga `index.html`.
+1. Edita los CSV de `data/`.
+2. Ejecuta `python tools/build_data.py`. Si algo no casa, dice qué es y no cambia nada.
+3. Recarga `index.html`. Si has tocado puntos, mira el equilibrio con `node tools/simular.js`.
+
+| Archivo | Qué es | Columnas que hay que conocer |
+|---|---|---|
+| `personajes.csv` | Quién es cada uno | `Reacciona`: «no» si nunca pone emojis (Fernando) |
+| `situaciones.csv` | Lo que te escriben, en 3 variantes | `Rango`: desde cuál sale. `Clase`: vacía, `seguimiento` (solo llega desde otra) o `duelo`. `Si`: condiciones, p. ej. `viernes` o `croquetas`; con `!` delante, lo contrario. `Una vez`: «sí» si sale una sola vez por partida |
+| `respuestas.csv` | Lo que contestas | `Lleva a`: `G02` (ahora) o `G21@1` (al día siguiente). `Recuerda`: palabra que se queda en la memoria y se usa en `Si`. `Aviso`: «sí» si cuesta un aviso |
+| `por_jefe.csv` | Cómo se toma cada jefe las situaciones de «Cualquiera» | `Ánimo`: 2 encantado, 1 bien, 0 le da igual, -1 mal, -2 fatal, -3 aviso de RRHH. Decide el emoji y hacia dónde puntúa |
+| `duelos.csv` | Los duelos para ascender | `Para`: rango que se gana. `Segundos`: 0 = sin reloj |
+| `avisos.csv` | Lo que escribe Marta al dar un aviso | `{jefe}` se cambia por el nombre |
+| `finales.csv` | Finales y cartas de despido | `Jefe`: si lo tiene, es la carta de ese jefe |

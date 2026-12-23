@@ -1,0 +1,325 @@
+Situación,Respuesta,Jefe,Ánimo,Réplica
+S01,"Buenos días, ya estoy con lo de ayer",Ramírez,1,"¡Así me gusta, campeón!"
+S01,"Buenos días, ya estoy con lo de ayer",Laura,1,Bien. Avísame si te bloqueas.
+S01,"Buenos días, ya estoy con lo de ayer",Fernando Aguirre,1,Buenos días. Correcto.
+S01,"Buenos días, ya estoy con lo de ayer",Sonia,2,"¡Buenos días, crack! ☀️"
+S01,"Buenos días, ya estoy con lo de ayer",Gorka,0,¿Para cuándo?
+S01,"Buenos días, ya estoy con lo de ayer",Beatriz,1,Bien. Apúntame las horas.
+S01,¡Buenos días! Qué gusto empezar la semana contigo,Ramírez,2,"Jaja, igualmente 😄"
+S01,¡Buenos días! Qué gusto empezar la semana contigo,Laura,-1,Ya. Buenos días.
+S01,¡Buenos días! Qué gusto empezar la semana contigo,Fernando Aguirre,-1,"Más formalidad, por favor."
+S01,¡Buenos días! Qué gusto empezar la semana contigo,Sonia,2,"¡Aaay, qué bonito! 🥰"
+S01,¡Buenos días! Qué gusto empezar la semana contigo,Gorka,0,Vale. ¿Qué tienes hoy?
+S01,¡Buenos días! Qué gusto empezar la semana contigo,Beatriz,0,Buenos días.
+S01,Hola,Ramírez,1,"Hola, hola."
+S01,Hola,Laura,0,Hola.
+S01,Hola,Fernando Aguirre,-1,"Buenos días, se dice."
+S01,Hola,Sonia,1,¡Holaaa! 👋 ¿Todo bien?
+S01,Hola,Gorka,0,Hola. ¿Estás con lo mío?
+S01,Hola,Beatriz,0,Hola.
+S01,"Buenas. Llevo desde las 7, por cierto",Ramírez,1,"Vaya, qué madrugador."
+S01,"Buenas. Llevo desde las 7, por cierto",Laura,0,"Las horas no me importan, los resultados sí."
+S01,"Buenas. Llevo desde las 7, por cierto",Fernando Aguirre,1,La puntualidad es una virtud.
+S01,"Buenas. Llevo desde las 7, por cierto",Sonia,2,"¡Wow, qué energía! 💪"
+S01,"Buenas. Llevo desde las 7, por cierto",Gorka,1,Perfecto. Entonces ya tendrás lo mío.
+S01,"Buenas. Llevo desde las 7, por cierto",Beatriz,0,Recuerda fichar.
+S01,"Uf, lunes…",Ramírez,0,"¡Venga, ese ánimo!"
+S01,"Uf, lunes…",Laura,-1,…
+S01,"Uf, lunes…",Fernando Aguirre,-2,Le ruego algo más de compostura.
+S01,"Uf, lunes…",Sonia,-1,¡Nada de uf! ¡Lunes de oportunidades! 🚀
+S01,"Uf, lunes…",Gorka,-2,Uf nada. Hay mucho que hacer.
+S01,"Uf, lunes…",Beatriz,0,Los lunes cuestan lo mismo que los martes.
+S01,"Hola, ¿qué necesitas?",Ramírez,1,"Nada, solo saludar 🙂"
+S01,"Hola, ¿qué necesitas?",Laura,1,Bien. Te mando la lista.
+S01,"Hola, ¿qué necesitas?",Fernando Aguirre,-1,"Que me salude primero, para empezar."
+S01,"Hola, ¿qué necesitas?",Sonia,0,¡Que seas feliz! 😄 Y el informe.
+S01,"Hola, ¿qué necesitas?",Gorka,1,Te mando 3 cosas.
+S01,"Hola, ¿qué necesitas?",Beatriz,1,El cierre de gastos.
+S02,"Claro, sin problema",Ramírez,1,"Gracias, te debo una."
+S02,"Claro, sin problema",Laura,1,Gracias. Lo compensamos.
+S02,"Claro, sin problema",Fernando Aguirre,1,Bien.
+S02,"Claro, sin problema",Sonia,2,¡Eres lo más! 🙌
+S02,"Claro, sin problema",Gorka,1,Perfecto. Hasta que esté.
+S02,"Claro, sin problema",Beatriz,0,Recuerda: no hay horas extra pagadas.
+S02,¡Por supuesto! Aprendo tanto contigo…,Ramírez,2,"Hombre, tampoco exageres 😅"
+S02,¡Por supuesto! Aprendo tanto contigo…,Laura,-1,No hace falta adularme.
+S02,¡Por supuesto! Aprendo tanto contigo…,Fernando Aguirre,1,Me alegra oírlo.
+S02,¡Por supuesto! Aprendo tanto contigo…,Sonia,2,"¡Ohhh, qué mono! 🥹"
+S02,¡Por supuesto! Aprendo tanto contigo…,Gorka,-1,Ya. Ponte con ello.
+S02,¡Por supuesto! Aprendo tanto contigo…,Beatriz,0,Vale.
+S02,"Hoy no puedo, mañana a primera hora lo tienes",Ramírez,0,Bueno… vale.
+S02,"Hoy no puedo, mañana a primera hora lo tienes",Laura,1,Vale. A las 9:00 lo quiero.
+S02,"Hoy no puedo, mañana a primera hora lo tienes",Fernando Aguirre,-1,Usted verá.
+S02,"Hoy no puedo, mañana a primera hora lo tienes",Sonia,1,¡Sin problema! El bienestar primero 🧘
+S02,"Hoy no puedo, mañana a primera hora lo tienes",Gorka,-1,¿A qué hora exacta?
+S02,"Hoy no puedo, mañana a primera hora lo tienes",Beatriz,2,"Mejor, así no hay horas extra."
+S02,"Son las 18:00, hasta mañana",Ramírez,-1,…
+S02,"Son las 18:00, hasta mañana",Laura,-1,Tomo nota.
+S02,"Son las 18:00, hasta mañana",Fernando Aguirre,-3,Inaceptable.
+S02,"Son las 18:00, hasta mañana",Sonia,-2,Uy… eso no es muy de equipo 😕
+S02,"Son las 18:00, hasta mañana",Gorka,-3,¿Perdona?
+S02,"Son las 18:00, hasta mañana",Beatriz,1,"Correcto, son las 18:00."
+S02,"Si me lo pides tú, lo que haga falta",Ramírez,1,Así me gusta.
+S02,"Si me lo pides tú, lo que haga falta",Laura,-1,"Te lo pide la empresa, no yo."
+S02,"Si me lo pides tú, lo que haga falta",Fernando Aguirre,2,Así se habla.
+S02,"Si me lo pides tú, lo que haga falta",Sonia,2,"¡Ay, qué familia! ❤️"
+S02,"Si me lo pides tú, lo que haga falta",Gorka,1,Te lo pido yo. Venga.
+S02,"Si me lo pides tú, lo que haga falta",Beatriz,0,…
+S02,¿Se paga como extra?,Ramírez,-1,Ya hablaremos de eso.
+S02,¿Se paga como extra?,Laura,0,Se compensa con horas.
+S02,¿Se paga como extra?,Fernando Aguirre,-2,En mis tiempos ni se preguntaba.
+S02,¿Se paga como extra?,Sonia,0,¡Se paga en experiencia! 🌱
+S02,¿Se paga como extra?,Gorka,-1,Primero hazlo.
+S02,¿Se paga como extra?,Beatriz,-1,No. Presupuesto cerrado.
+S03,"Tienes razón, lo corrijo ahora mismo",Ramírez,1,"Tranquilo, nos pasa a todos."
+S03,"Tienes razón, lo corrijo ahora mismo",Laura,1,Gracias. Avísame cuando esté.
+S03,"Tienes razón, lo corrijo ahora mismo",Fernando Aguirre,0,Que no se repita.
+S03,"Tienes razón, lo corrijo ahora mismo",Sonia,2,¡Los errores nos hacen crecer! 🌱
+S03,"Tienes razón, lo corrijo ahora mismo",Gorka,1,¿Cuánto tardas?
+S03,"Tienes razón, lo corrijo ahora mismo",Beatriz,1,Revisa también la pestaña 2.
+S03,"Perdón, perdón, perdón. No volverá a pasar",Ramírez,1,"Bueno, bueno, no pasa nada."
+S03,"Perdón, perdón, perdón. No volverá a pasar",Laura,0,Con corregirlo basta.
+S03,"Perdón, perdón, perdón. No volverá a pasar",Fernando Aguirre,-1,Las disculpas no corrigen el informe.
+S03,"Perdón, perdón, perdón. No volverá a pasar",Sonia,1,¡No te agobies! 🤗
+S03,"Perdón, perdón, perdón. No volverá a pasar",Gorka,-1,Menos perdón y más corregir.
+S03,"Perdón, perdón, perdón. No volverá a pasar",Beatriz,0,Corrígelo.
+S03,Pues a mí me cuadraba…,Ramírez,-1,Pues no cuadra.
+S03,Pues a mí me cuadraba…,Laura,-1,Pues revísalo otra vez.
+S03,Pues a mí me cuadraba…,Fernando Aguirre,-2,¿Insinúa que me equivoco yo?
+S03,Pues a mí me cuadraba…,Sonia,0,"Mmm, ¿lo revisamos juntos? 😊"
+S03,Pues a mí me cuadraba…,Gorka,-2,No cuadra. Ya.
+S03,Pues a mí me cuadraba…,Beatriz,-2,Fila 47. No cuadra.
+S03,"Lo hice siguiendo tu plantilla, igual viene de ahí",Ramírez,0,"Bueno, igual sí…"
+S03,"Lo hice siguiendo tu plantilla, igual viene de ahí",Laura,-1,La plantilla está bien.
+S03,"Lo hice siguiendo tu plantilla, igual viene de ahí",Fernando Aguirre,-3,La plantilla la hice yo.
+S03,"Lo hice siguiendo tu plantilla, igual viene de ahí",Sonia,0,¡Uy! Lo revisamos 😅
+S03,"Lo hice siguiendo tu plantilla, igual viene de ahí",Gorka,-2,La plantilla no tiene errores.
+S03,"Lo hice siguiendo tu plantilla, igual viene de ahí",Beatriz,-2,La plantilla la revisé yo. No.
+S03,"Gracias por revisarlo, eres un crack",Ramírez,2,Ya lo sé 😎
+S03,"Gracias por revisarlo, eres un crack",Laura,-1,"Ya. Corrígelo, por favor."
+S03,"Gracias por revisarlo, eres un crack",Fernando Aguirre,-2,Limítese a corregirlo.
+S03,"Gracias por revisarlo, eres un crack",Sonia,2,¡Tú sí que eres un crack! 🙌
+S03,"Gracias por revisarlo, eres un crack",Gorka,-1,Corrige.
+S03,"Gracias por revisarlo, eres un crack",Beatriz,0,Gracias. Corrígelo.
+S03,"Ya lo vi, está corregido en la versión 2",Ramírez,1,¡Rápido! Bien.
+S03,"Ya lo vi, está corregido en la versión 2",Laura,1,Bien visto.
+S03,"Ya lo vi, está corregido en la versión 2",Fernando Aguirre,1,Bien. Debió enviar esa primero.
+S03,"Ya lo vi, está corregido en la versión 2",Sonia,2,¡Eres una máquina! ⚡
+S03,"Ya lo vi, está corregido en la versión 2",Gorka,0,¿Y por qué no me llegó esa?
+S03,"Ya lo vi, está corregido en la versión 2",Beatriz,2,Bien. Comprobado.
+S04,Allí estaré,Ramírez,1,¡Genial!
+S04,Allí estaré,Laura,1,Gracias.
+S04,Allí estaré,Fernando Aguirre,1,"Puntual, por favor."
+S04,Allí estaré,Sonia,2,¡Yay! 🎉
+S04,Allí estaré,Gorka,1,Mejor a las 8:55.
+S04,Allí estaré,Beatriz,1,Bien.
+S04,¡Genial! Me encantan tus reuniones,Ramírez,2,¡Lo sé! 😄
+S04,¡Genial! Me encantan tus reuniones,Laura,-1,No son para disfrutar.
+S04,¡Genial! Me encantan tus reuniones,Fernando Aguirre,1,Gracias.
+S04,¡Genial! Me encantan tus reuniones,Sonia,2,¡Y a mí que vengas! 🥰
+S04,¡Genial! Me encantan tus reuniones,Gorka,0,Ok.
+S04,¡Genial! Me encantan tus reuniones,Beatriz,-1,Duran demasiado.
+S04,¿Hace falta que esté yo?,Ramírez,-1,"Hombre, sí."
+S04,¿Hace falta que esté yo?,Laura,-1,Sí. Por eso te he invitado.
+S04,¿Hace falta que esté yo?,Fernando Aguirre,-2,"Si le convoco, es que sí."
+S04,¿Hace falta que esté yo?,Sonia,0,"¡Claro, eres parte del equipo! 🤗"
+S04,¿Hace falta que esté yo?,Gorka,-1,Sí.
+S04,¿Hace falta que esté yo?,Beatriz,2,Buena pregunta. No.
+S04,"Perfecto, preparo un resumen de lo mío",Ramírez,1,¡Perfecto!
+S04,"Perfecto, preparo un resumen de lo mío",Laura,2,"Perfecto, eso nos ahorra tiempo."
+S04,"Perfecto, preparo un resumen de lo mío",Fernando Aguirre,2,Excelente.
+S04,"Perfecto, preparo un resumen de lo mío",Sonia,2,¡Me flipa tu proactividad! 🚀
+S04,"Perfecto, preparo un resumen de lo mío",Gorka,1,Mándamelo antes.
+S04,"Perfecto, preparo un resumen de lo mío",Beatriz,1,"Con cifras, por favor."
+S04,Ok,Ramírez,1,👍
+S04,Ok,Laura,0,—
+S04,Ok,Fernando Aguirre,-1,"De acuerdo, se dice."
+S04,Ok,Sonia,0,¿Ok? 😅
+S04,Ok,Gorka,0,Ok.
+S04,Ok,Beatriz,0,—
+S04,"Me pilla con lo urgente, ¿me pasas el acta?",Ramírez,0,"Bueno, vale."
+S04,"Me pilla con lo urgente, ¿me pasas el acta?",Laura,1,"Vale, te la paso."
+S04,"Me pilla con lo urgente, ¿me pasas el acta?",Fernando Aguirre,-2,No era una sugerencia.
+S04,"Me pilla con lo urgente, ¿me pasas el acta?",Sonia,-1,¡Te vas a perder el buen rollo! 😢
+S04,"Me pilla con lo urgente, ¿me pasas el acta?",Gorka,-2,No. Vienes.
+S04,"Me pilla con lo urgente, ¿me pasas el acta?",Beatriz,1,Buena idea. Te la paso.
+S05,"Interesante, aunque en Excel tardaríamos menos",Ramírez,0,Bueno… ya lo pensaré.
+S05,"Interesante, aunque en Excel tardaríamos menos",Laura,2,Tienes razón. Descartado.
+S05,"Interesante, aunque en Excel tardaríamos menos",Fernando Aguirre,-1,En mis tiempos se hacía así.
+S05,"Interesante, aunque en Excel tardaríamos menos",Sonia,1,¡Estoy abierta a todo! 🌈
+S05,"Interesante, aunque en Excel tardaríamos menos",Gorka,-2,Hazlo como te digo.
+S05,"Interesante, aunque en Excel tardaríamos menos",Beatriz,1,¿Cuánto ahorraríamos?
+S05,¡Brillante! ¿Cómo no se nos ocurrió antes?,Ramírez,2,¡Lo sabía! 😎
+S05,¡Brillante! ¿Cómo no se nos ocurrió antes?,Laura,-2,No era buena idea. Era una prueba.
+S05,¡Brillante! ¿Cómo no se nos ocurrió antes?,Fernando Aguirre,1,Me alegra que lo vea.
+S05,¡Brillante! ¿Cómo no se nos ocurrió antes?,Sonia,2,¡¡Sí!! ¡Equipazo! 🔥
+S05,¡Brillante! ¿Cómo no se nos ocurrió antes?,Gorka,1,Pues empieza.
+S05,¡Brillante! ¿Cómo no se nos ocurrió antes?,Beatriz,-2,No lo es.
+S05,Mmm…,Ramírez,-1,¿Mmm qué?
+S05,Mmm…,Laura,-1,¿Alguna objeción concreta?
+S05,Mmm…,Fernando Aguirre,-1,Hable claro.
+S05,Mmm…,Sonia,0,¿Eso es un sí? 😅
+S05,Mmm…,Gorka,-1,¿Sí o no?
+S05,Mmm…,Beatriz,0,Dame números.
+S05,Lo pruebo una semana y te paso números,Ramírez,1,¡Eso es iniciativa!
+S05,Lo pruebo una semana y te paso números,Laura,1,Bien. Mide el tiempo.
+S05,Lo pruebo una semana y te paso números,Fernando Aguirre,1,Correcto.
+S05,Lo pruebo una semana y te paso números,Sonia,2,¡Me encanta! 🙌
+S05,Lo pruebo una semana y te paso números,Gorka,0,Tres días. No una semana.
+S05,Lo pruebo una semana y te paso números,Beatriz,2,Y mide el coste.
+S05,No.,Ramírez,-2,¿Perdona?
+S05,No.,Laura,0,¿Por qué?
+S05,No.,Fernando Aguirre,-3,¿Cómo dice?
+S05,No.,Sonia,-1,Uy… eso no ha sonado bien 😕
+S05,No.,Gorka,-3,¿Cómo que no?
+S05,No.,Beatriz,0,Argumenta.
+S05,Lo que tú digas,Ramírez,1,Así me gusta.
+S05,Lo que tú digas,Laura,-2,"Quiero tu opinión, no tu permiso."
+S05,Lo que tú digas,Fernando Aguirre,1,Bien.
+S05,Lo que tú digas,Sonia,2,¡Así me gusta! 💪
+S05,Lo que tú digas,Gorka,1,Pues ya.
+S05,Lo que tú digas,Beatriz,-1,…
+S06,"Sí, quedó muy bien. Yo hice la parte de datos",Ramírez,0,"Ah, sí, eso también. Bien."
+S06,"Sí, quedó muy bien. Yo hice la parte de datos",Laura,1,"Lo sé. Buen trabajo, los dos."
+S06,"Sí, quedó muy bien. Yo hice la parte de datos",Fernando Aguirre,0,Anotado.
+S06,"Sí, quedó muy bien. Yo hice la parte de datos",Sonia,1,¡Equipazo! 🙌
+S06,"Sí, quedó muy bien. Yo hice la parte de datos",Gorka,0,Lo sé. Siguiente.
+S06,"Sí, quedó muy bien. Yo hice la parte de datos",Beatriz,1,Lo sé. Bien hecho.
+S06,👏👏👏,Ramírez,1,👏
+S06,👏👏👏,Laura,0,—
+S06,👏👏👏,Fernando Aguirre,-1,Aplaudir no es un mensaje.
+S06,👏👏👏,Sonia,2,👏👏👏🎉
+S06,👏👏👏,Gorka,0,—
+S06,👏👏👏,Beatriz,0,—
+S06,¿Iker? Lo hice yo,Ramírez,-1,"Bueno, ha sido entre todos."
+S06,¿Iker? Lo hice yo,Laura,0,Lo hablamos en privado.
+S06,¿Iker? Lo hice yo,Fernando Aguirre,-2,"Ese tono, por favor."
+S06,¿Iker? Lo hice yo,Sonia,-2,"¡Aquí no hay yo, hay equipo! 🤝"
+S06,¿Iker? Lo hice yo,Gorka,-1,¿Y? Siguiente tarea.
+S06,¿Iker? Lo hice yo,Beatriz,1,Me da igual quién. Funciona.
+S06,"Me alegra que os guste, lo trabajamos juntos",Ramírez,1,Eso es equipo.
+S06,"Me alegra que os guste, lo trabajamos juntos",Laura,1,Así es.
+S06,"Me alegra que os guste, lo trabajamos juntos",Fernando Aguirre,1,Correcto.
+S06,"Me alegra que os guste, lo trabajamos juntos",Sonia,2,¡Así me gusta! 🥰
+S06,"Me alegra que os guste, lo trabajamos juntos",Gorka,1,Bien.
+S06,"Me alegra que os guste, lo trabajamos juntos",Beatriz,1,Bien.
+S06,(No contestar),Ramírez,0,—
+S06,(No contestar),Laura,0,—
+S06,(No contestar),Fernando Aguirre,0,—
+S06,(No contestar),Sonia,-1,¿Nadie dice nada? 😢
+S06,(No contestar),Gorka,0,—
+S06,(No contestar),Beatriz,0,—
+S06,Iker no sabe ni abrir un Excel,Ramírez,-2,Eso sobraba.
+S06,Iker no sabe ni abrir un Excel,Laura,-2,Fuera de lugar.
+S06,Iker no sabe ni abrir un Excel,Fernando Aguirre,-3,Venga a mi despacho.
+S06,Iker no sabe ni abrir un Excel,Sonia,-3,Eso no es nada team 😠
+S06,Iker no sabe ni abrir un Excel,Gorka,-1,No es momento.
+S06,Iker no sabe ni abrir un Excel,Beatriz,-1,Eso ya lo sé. Pero no lo digas.
+S07,Lo tienes el lunes a primera hora,Ramírez,1,"Perfecto, buen finde."
+S07,Lo tienes el lunes a primera hora,Laura,1,Vale.
+S07,Lo tienes el lunes a primera hora,Fernando Aguirre,1,Correcto. Buen fin de semana.
+S07,Lo tienes el lunes a primera hora,Sonia,1,¡Buen finde! 🌴
+S07,Lo tienes el lunes a primera hora,Gorka,-1,¿El lunes? Era para hoy.
+S07,Lo tienes el lunes a primera hora,Beatriz,1,Bien.
+S07,¡Claro! Así tengo plan para el finde,Ramírez,1,"Jaja, tampoco te pases."
+S07,¡Claro! Así tengo plan para el finde,Laura,0,No hace falta. El lunes.
+S07,¡Claro! Así tengo plan para el finde,Fernando Aguirre,2,Muy bien.
+S07,¡Claro! Así tengo plan para el finde,Sonia,1,"¡Jaja, qué crack! 😂"
+S07,¡Claro! Así tengo plan para el finde,Gorka,2,Perfecto. Mañana me lo mandas.
+S07,¡Claro! Así tengo plan para el finde,Beatriz,-1,Sin horas extra.
+S07,Lo miro el lunes,Ramírez,0,Vale…
+S07,Lo miro el lunes,Laura,1,Vale.
+S07,Lo miro el lunes,Fernando Aguirre,0,Mm.
+S07,Lo miro el lunes,Sonia,1,¡Disfruta! 🙂
+S07,Lo miro el lunes,Gorka,-1,Hoy mejor.
+S07,Lo miro el lunes,Beatriz,1,Bien.
+S07,"Estoy desconectando ya, buen finde",Ramírez,-1,Ya veo.
+S07,"Estoy desconectando ya, buen finde",Laura,1,Buen finde.
+S07,"Estoy desconectando ya, buen finde",Fernando Aguirre,-1,Qué juventud.
+S07,"Estoy desconectando ya, buen finde",Sonia,1,¡Bien! Desconectar es salud 🧘
+S07,"Estoy desconectando ya, buen finde",Gorka,-2,¿Ya?
+S07,"Estoy desconectando ya, buen finde",Beatriz,1,"Correcto, es tu horario."
+S07,Le echo un vistazo ahora y te digo la prioridad,Ramírez,2,"Eres un crack, gracias."
+S07,Le echo un vistazo ahora y te digo la prioridad,Laura,2,Perfecto. Eso me ayuda.
+S07,Le echo un vistazo ahora y te digo la prioridad,Fernando Aguirre,2,Excelente.
+S07,Le echo un vistazo ahora y te digo la prioridad,Sonia,2,¡Lo más! ⭐
+S07,Le echo un vistazo ahora y te digo la prioridad,Gorka,1,Bien. Dime en 5 minutos.
+S07,Le echo un vistazo ahora y te digo la prioridad,Beatriz,1,Bien.
+S07,👍,Ramírez,1,👍
+S07,👍,Laura,0,—
+S07,👍,Fernando Aguirre,-2,Responda con palabras.
+S07,👍,Sonia,1,👍😊
+S07,👍,Gorka,-1,¿Eso es un sí?
+S07,👍,Beatriz,0,—
+S09,Lo dejo todo adelantado antes de irme,Ramírez,1,"Vale, perfecto."
+S09,Lo dejo todo adelantado antes de irme,Laura,1,Vale. Déjame un traspaso por escrito.
+S09,Lo dejo todo adelantado antes de irme,Fernando Aguirre,1,Bien. Organícese.
+S09,Lo dejo todo adelantado antes de irme,Sonia,2,"¡Disfruta, te lo mereces! 🏖️"
+S09,Lo dejo todo adelantado antes de irme,Gorka,-1,¿Y quién me contesta?
+S09,Lo dejo todo adelantado antes de irme,Beatriz,1,Bien.
+S09,"Tienes razón, las cambio sin problema",Ramírez,2,"¡Gracias, campeón!"
+S09,"Tienes razón, las cambio sin problema",Laura,1,"Gracias, lo valoro."
+S09,"Tienes razón, las cambio sin problema",Fernando Aguirre,2,Así se demuestra compromiso.
+S09,"Tienes razón, las cambio sin problema",Sonia,0,"¡No, no! ¡El descanso es sagrado! 🧘"
+S09,"Tienes razón, las cambio sin problema",Gorka,1,Gracias.
+S09,"Tienes razón, las cambio sin problema",Beatriz,1,Bien.
+S09,Están pedidas desde enero,Ramírez,0,"Bueno, ya veremos."
+S09,Están pedidas desde enero,Laura,-1,Ya. Pero el cierre es el cierre.
+S09,Están pedidas desde enero,Fernando Aguirre,-1,Eso no cambia el calendario.
+S09,Están pedidas desde enero,Sonia,1,¡Claro! Respetamos tu tiempo 🌴
+S09,Están pedidas desde enero,Gorka,-1,Pues adelántalo todo.
+S09,Están pedidas desde enero,Beatriz,2,Correcto. Están aprobadas.
+S09,"Las necesito, de verdad",Ramírez,-1,"Hombre, todos las necesitamos."
+S09,"Las necesito, de verdad",Laura,0,Lo hablamos mañana.
+S09,"Las necesito, de verdad",Fernando Aguirre,-1,Todos las necesitamos.
+S09,"Las necesito, de verdad",Sonia,1,¡Por supuesto! 🤗
+S09,"Las necesito, de verdad",Gorka,-1,¿Y yo qué?
+S09,"Las necesito, de verdad",Beatriz,0,Vale.
+S09,Me voy igual,Ramírez,-1,Vaya…
+S09,Me voy igual,Laura,-1,Tomo nota.
+S09,Me voy igual,Fernando Aguirre,-2,Muy bien. Usted sabrá.
+S09,Me voy igual,Sonia,-1,Uy… 😕
+S09,Me voy igual,Gorka,-2,Pues deja todo hecho.
+S09,Me voy igual,Beatriz,1,Están aprobadas. Vete.
+S09,¿Qué fechas te vienen mejor a ti?,Ramírez,1,"La semana siguiente, ¿te parece?"
+S09,¿Qué fechas te vienen mejor a ti?,Laura,1,La semana siguiente.
+S09,¿Qué fechas te vienen mejor a ti?,Fernando Aguirre,1,Agosto.
+S09,¿Qué fechas te vienen mejor a ti?,Sonia,1,¡Las que te hagan feliz! 😊
+S09,¿Qué fechas te vienen mejor a ti?,Gorka,0,Ninguna este mes.
+S09,¿Qué fechas te vienen mejor a ti?,Beatriz,1,La siguiente al cierre.
+S10,"No del todo, pero lo aprendo esta tarde",Ramírez,2,¡Eso es actitud!
+S10,"No del todo, pero lo aprendo esta tarde",Laura,1,Bien. Mañana lo quiero.
+S10,"No del todo, pero lo aprendo esta tarde",Fernando Aguirre,1,Aprenda rápido.
+S10,"No del todo, pero lo aprendo esta tarde",Sonia,2,¡Aprender es crecer! 🌱
+S10,"No del todo, pero lo aprendo esta tarde",Gorka,0,"Esta tarde no, en una hora."
+S10,"No del todo, pero lo aprendo esta tarde",Beatriz,1,Hay un curso en la intranet.
+S10,¡Claro! (no tienes ni idea),Ramírez,1,"Genial, para mañana entonces."
+S10,¡Claro! (no tienes ni idea),Laura,1,"Perfecto, para las 12:00."
+S10,¡Claro! (no tienes ni idea),Fernando Aguirre,1,Bien.
+S10,¡Claro! (no tienes ni idea),Sonia,2,¡Lo sabía! 🙌
+S10,¡Claro! (no tienes ni idea),Gorka,1,Pues para ya.
+S10,¡Claro! (no tienes ni idea),Beatriz,0,Bien. Revisaré las fórmulas.
+S10,Ni idea,Ramírez,-1,Vaya…
+S10,Ni idea,Laura,-1,Pues apréndelo.
+S10,Ni idea,Fernando Aguirre,-2,Inaceptable.
+S10,Ni idea,Sonia,1,"¡No pasa nada, lo aprendemos juntos! 🤗"
+S10,Ni idea,Gorka,-2,¿Y quién lo hace?
+S10,Ni idea,Beatriz,0,Hay un curso en la intranet.
+S10,"Sí, te lo tengo hoy",Ramírez,2,¡Crack!
+S10,"Sí, te lo tengo hoy",Laura,1,Gracias.
+S10,"Sí, te lo tengo hoy",Fernando Aguirre,2,Perfecto.
+S10,"Sí, te lo tengo hoy",Sonia,2,¡Eres una máquina! ⚡
+S10,"Sí, te lo tengo hoy",Gorka,1,¿A qué hora?
+S10,"Sí, te lo tengo hoy",Beatriz,1,Bien.
+S10,Contigo de profe seguro que aprendo rápido,Ramírez,2,"¡Hombre, claro! 😎"
+S10,Contigo de profe seguro que aprendo rápido,Laura,-1,No soy tu profesora.
+S10,Contigo de profe seguro que aprendo rápido,Fernando Aguirre,1,Me halaga.
+S10,Contigo de profe seguro que aprendo rápido,Sonia,2,"¡Ay, que me sonrojo! 🥰"
+S10,Contigo de profe seguro que aprendo rápido,Gorka,-1,No tengo tiempo de enseñarte.
+S10,Contigo de profe seguro que aprendo rápido,Beatriz,-1,No doy clases.
+S10,Eso no entra en mis funciones,Ramírez,-1,Vaya…
+S10,Eso no entra en mis funciones,Laura,-1,Ahora sí.
+S10,Eso no entra en mis funciones,Fernando Aguirre,-3,Sus funciones las decido yo.
+S10,Eso no entra en mis funciones,Sonia,0,¡Aquí todos hacemos de todo! 🙌
+S10,Eso no entra en mis funciones,Gorka,-1,Ahora sí.
+S10,Eso no entra en mis funciones,Beatriz,1,Correcto. Se lo pido a otro.
