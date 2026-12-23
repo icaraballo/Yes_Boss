@@ -17,7 +17,9 @@ OUT = ROOT / "src" / "data.js"
 
 RANGOS = ["Becario", "Junior", "Senior", "Responsable", "Director", "CEO"]
 TIPOS = {"Profesional", "Pelota", "Mixto", "Neutro", "Borde"}
-CLASES = {"", "inicio", "seguimiento", "duelo"}
+CLASES = {"", "detalle", "inicio", "seguimiento", "duelo"}
+# Cada partida sortea una de estas historias (motor.js, SORTEO).
+SORTEO = {"toca_dani", "toca_raquel"}
 DIAS = {"lunes", "martes", "miércoles", "jueves", "viernes"}
 
 # Reacción que se ve según el ánimo del jefe (columna «Ánimo» de por_jefe.csv).
@@ -28,7 +30,8 @@ COLORES = {
     "Ramírez": "#c0563b", "Laura": "#2f7a6b", "Iker": "#6a7d2b", "Marta": "#8a5aa8",
     "Fernando Aguirre": "#3c4a63", "Sonia": "#d0487a", "Gorka": "#b88a1c", "Beatriz": "#1f6fb2",
     "Maite": "#a34a28", "Patricia": "#4b7fa3", "Borja": "#3f9152", "Repartidor": "#7a5a3a", "Becario nuevo": "#8b8f3a",
-    "Mari Tere": "#b0578d",
+    "Mari Tere": "#b0578d", "Charo": "#b4632d", "Toni": "#46708f", "Dani": "#5f8f7a",
+    "Raquel": "#a83a5c", "Paco": "#76683a", "Técnico": "#5c6470",
 }
 
 errores = []
@@ -80,7 +83,7 @@ def main():
         if s["Quién escribe"] != "Cualquiera" and s["Quién escribe"] not in personajes:
             errores.append(f"{i}: personaje desconocido '{s['Quién escribe']}'")
         for c in s["Si"].split():
-            if c not in DIAS and c.lstrip("!") not in recuerdos:
+            if c not in DIAS | SORTEO and c.lstrip("!") not in recuerdos:
                 errores.append(f"{i}: ninguna respuesta recuerda '{c}'")
         variantes = [s[f"Variante {n}"] for n in (1, 2, 3)]
         if not all(variantes):
@@ -108,7 +111,7 @@ def main():
         nueva = {
             "texto": r["Respuesta"], "tipo": r["Tipo"], "m": num(r["Mérito"]), "p": num(r["Peloteo"]),
             "reaccion": r["Reacción"], "replica": r["Réplica"], "lleva": lleva,
-            "recuerda": r["Recuerda"].split(), "aviso": r["Aviso"] == "sí", "final": r["Final"], "jefes": {},
+            "recuerda": r["Recuerda"].split(), "aviso": r["Aviso"] == "sí", "quita": r["Aviso"] == "quita", "final": r["Final"], "jefes": {},
         }
         if (r["Situación"], r["Respuesta"]) in por_clave:
             errores.append(f"{donde}: respuesta repetida")

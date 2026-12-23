@@ -12,6 +12,7 @@ const MAX_AVISOS=3;
 const TOPE_BARRA=10;                      // lo máximo que cabe en la barra de un duelo
 const VUELVE=.3;                          // probabilidad de que salga algo que depende de lo que contestaste
 const SE_PASA=.35;                       // probabilidad de que cada persona «de paso» aparezca en una partida
+const SORTEO=["toca_dani","toca_raquel"]; // en cada partida toca una de estas dos historias
 const DIA_INVISIBLE=20;                   // si al acabar este día no eres CEO, final «invisible»
 const SEMANA=["lunes","martes","miércoles","jueves","viernes"];
 
@@ -21,11 +22,14 @@ const diaSemana=st=>SEMANA[(st.dia-1)%5];
 
 function nuevaPartida(){
   const st={rango:0,escalon:0,m:0,p:0,avisos:0,mensajes:0,hoy:0,dia:1,hoyM:0,hoyP:0,
-    usos:{},ultimas:[],ultimoJefe:null,recuerdos:[],agenda:[],duelo:null,
+    usos:{},ultimas:[],ultimoJefe:null,recuerdos:[azar(SORTEO)],agenda:[],duelo:null,
     tipos:{},peor:null,fin:null,
     ausentes:Object.keys(D.personajes).filter(n=>D.personajes[n].dePaso&&Math.random()>=SE_PASA)};
   // Las historias de clase «inicio» empiezan siempre el primer día, tras un par de mensajes.
   for(const s of Object.values(D.situaciones))if(s.clase==="inicio")st.agenda.push({id:s.id,dia:1,tras:2});
+  // El primer día siempre te cuentan un detalle de alguien: hay que acordarse cuando esa persona escriba.
+  const detalles=Object.values(D.situaciones).filter(s=>s.clase==="detalle");
+  if(detalles.length)st.agenda.push({id:azar(detalles).id,dia:1,tras:5});
   return st;
 }
 
@@ -38,7 +42,7 @@ function cumple(st,s){
 
 // Primero lo que menos ha salido, y repartiendo entre quienes escriben para que nadie acapare.
 function sortea(st){
-  const posibles=Object.values(D.situaciones).filter(s=>!s.clase&&cumple(st,s)&&!st.ultimas.includes(s.id));
+  const posibles=Object.values(D.situaciones).filter(s=>(!s.clase||s.clase==="detalle"&&!st.agenda.some(a=>a.id===s.id))&&cumple(st,s)&&!st.ultimas.includes(s.id));
   const delPasado=posibles.filter(s=>s.unaVez&&s.si.some(c=>st.recuerdos.includes(c)));
   if(delPasado.length&&Math.random()<VUELVE)return azar(delPasado);
   const usos=s=>st.usos[s.id]||0;
@@ -82,7 +86,7 @@ function valora(r,quien){
   if(quien==="Marta"&&r.tipo==="Borde"){if(m<0)m*=2;if(p<0)p*=2}
   const reaccion=per.reacciona||!v.reaccion||v.reaccion==="—"?v.reaccion:"Visto";
   return {texto:r.texto,tipo:r.tipo,m,p,total:m+p,energia:v.p,reaccion,replica:v.replica==="—"?"":v.replica,
-    lleva:r.lleva,recuerda:r.recuerda,aviso:v.aviso,final:r.final};
+    lleva:r.lleva,recuerda:r.recuerda,aviso:v.aviso,quita:r.quita,final:r.final};
 }
 
 // Aplica la respuesta (null si se ha acabado el tiempo en un duelo) y devuelve lo que ocurre.
@@ -95,6 +99,7 @@ function responde(st,msg,r){
   for(const f of r.recuerda)if(!st.recuerdos.includes(f))st.recuerdos.push(f);
   apunta(st,msg,r);
   if(r.final){acaba(st,r.final,hechos);return hechos}
+  if(r.quita)quitaAviso(st,hechos);
   if(r.aviso||r.total<=-PACIENCIA[st.rango]){aviso(st,msg.quien,"respuesta",hechos);if(st.fin)return hechos}
   mueve(st,r.total>=3?2:r.total>0?1:r.total<0?-1:0,hechos);
   return hechos;
