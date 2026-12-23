@@ -15,10 +15,11 @@ const TOPE_BARRA=10;                      // lo máximo que cabe en la barra de 
 const VUELVE=.3;                          // probabilidad de que salga algo que depende de lo que contestaste
 const DEL_CARGO=.4;                     // probabilidad de que salga algo sin estrenar de lo más alto a lo que has llegado
 const PESO_GRUPO=6;                       // cuántas papeletas tiene el chat de grupo en el sorteo
+const PISTAS=4;                           // pistas para poder acusar en el caso del yogur
 const SE_PASA=.35;                       // probabilidad de que cada persona «de paso» aparezca en una partida
 // De cada grupo, en cada partida toca una cosa. Samuel se hace rico una de cada nueve veces.
 const SORTEO=[["toca_dani","toca_raquel"],["toca_julian","toca_tarta"],["toca_pilar","toca_nomina"],
-  ["victor_persona","victor_planta"],[...Array(8).fill("samuel_pierde"),"samuel_rico"],["toca_rosa","sin_rosa"]];
+  ["victor_persona","victor_planta"],[...Array(8).fill("samuel_pierde"),"samuel_rico"],["toca_rosa","sin_rosa"],["toca_boti","toca_boti","toca_leche"]];
 const DIA_INVISIBLE=20;                   // si al acabar este día no eres CEO, final «invisible»
 const SEMANA=["lunes","martes","miércoles","jueves","viernes"];
 
@@ -26,7 +27,47 @@ const azar=a=>a[Math.floor(Math.random()*a.length)];
 const baraja=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const diaSemana=st=>SEMANA[(st.dia-1)%5];
 
-function nuevaPartida(){
+// ---------- El caso del yogur: lo único que pasa de una partida a otra ----------
+// caso={n, culpable, pistas:[situaciones], resueltos:[culpables], conocidos:[nombres], tachados:[nombres]}
+function nuevoCaso(antes){
+  const resueltos=antes?antes.resueltos:[],ultimo=resueltos[resueltos.length-1];
+  const quienes=D.sospechosos.filter(s=>s.id!==ultimo).flatMap(s=>Array(s.peso).fill(s.id));
+  return {n:resueltos.length+1,culpable:azar(quienes),pistas:[],resueltos,conocidos:antes?antes.conocidos:[],tachados:[]};
+}
+const temaPista=id=>D.situaciones[id].tema;
+
+function empiezaCaso(st,caso){
+  const vale=caso&&D.sospechosos.some(s=>s.id===caso.culpable)&&caso.pistas.every(id=>D.situaciones[id]&&D.situaciones[id].tema);
+  st.caso=vale?caso:nuevoCaso(null);
+  const {pistas}=D.sospechosos.find(s=>s.id===st.caso.culpable);
+  st.recuerdos.push("es_"+st.caso.culpable,...pistas.map(p=>"caso_"+p));
+  if(st.caso.pistas.length>=PISTAS)return convoca(st,2);
+  const quedan=Object.values(D.situaciones).filter(s=>s.clase==="pista"&&cumple(st,s)&&!st.caso.pistas.includes(s.id));
+  // Una o dos pistas por partida.
+  baraja(quedan).slice(0,azar([1,2])).forEach((s,i)=>st.agenda.push({id:s.id,dia:2+i,tras:1+3*i}));
+}
+function convoca(st,dia){st.agenda.push({id:Object.values(D.situaciones).find(s=>s.clase==="acusa").id,dia,tras:3})}
+
+// Lo que cambia en el caso al contestar.
+function anotaCaso(st,msg,r,hechos){
+  const c=st.caso;
+  if(msg.clase==="pista"&&!c.pistas.includes(msg.id)){
+    c.pistas.push(msg.id);
+    hechos.push({tipo:"pista",texto:temaPista(msg.id),n:c.pistas.length,de:PISTAS});
+    if(c.pistas.length===PISTAS)convoca(st,st.dia+1);
+  }
+  if(r.recuerda.includes("caso_cerrado")){c.resueltos.push(c.culpable);st.caso=nuevoCaso(c);hechos.push({tipo:"casoResuelto"})}
+  if(r.recuerda.includes("caso_fallo")){c.pistas.splice(Math.floor(Math.random()*c.pistas.length),1);hechos.push({tipo:"casoFallo"})}
+}
+
+// A quién se puede acusar: siempre tres sospechosos y uno inesperado, con el culpable dentro.
+function acusados(st,rs){
+  const quien=r=>D.sospechosos.find(s=>"es_"+s.id===r.lleva.si),es=r=>quien(r).id===st.caso.culpable;
+  const elige=(grupo,n)=>baraja(grupo).sort((a,b)=>es(b)-es(a)).slice(0,n);
+  return baraja([...elige(rs.filter(r=>quien(r).ficha),3),...elige(rs.filter(r=>!quien(r).ficha),1)]);
+}
+
+function nuevaPartida(caso){
   const st={rango:0,escalon:0,m:0,p:0,avisos:0,mensajes:0,hoy:0,dia:1,hoyM:0,hoyP:0,
     usos:{},ultimas:[],ultimoJefe:null,recuerdos:SORTEO.map(azar),agenda:[],duelo:null,
     tipos:{},dichos:[],peor:null,fin:null,
@@ -37,6 +78,7 @@ function nuevaPartida(){
   // Dos detalles seguros por partida, el primero el primer día: hay que acordarse cuando esa persona escriba.
   const detalles=baraja(Object.values(D.situaciones).filter(s=>s.clase==="detalle"));
   detalles.slice(0,2).forEach((s,i)=>st.agenda.push({id:s.id,dia:1+i,tras:6-3*i}));
+  empiezaCaso(st,caso);
   return st;
 }
 
@@ -98,10 +140,23 @@ function mensaje(st,s,quien,dicho){
   st.usos[s.id]=(st.usos[s.id]||0)+1;
   if(!s.clase){st.ultimas.push(s.id);if(st.ultimas.length>8)st.ultimas.shift()}
   st.ultimoJefe=quien;
+  if(D.sospechosos.some(x=>x.nombre===quien)&&!st.caso.conocidos.includes(quien))st.caso.conocidos.push(quien);
   const {luego,rol,alias,grupo}=D.personajes[quien];
-  return {tipo:"mensaje",quien,grupo,nombre:alias&&!st.recuerdos.includes(alias.si)?alias.nombre:quien,rol:luego&&st.recuerdos.includes(luego.si)?luego.rol:rol,texto:cita(st,azar(s.variantes.filter(t=>t!==dicho))),
-    opciones:cuatro(st,s.respuestas).map(r=>repite(st,r)?{...valora(r,quien),m:-1,p:0,total:-1,reaccion:"😐",replica:st.duelo.reglas.repetida}:valora(r,quien)),
+  const rs=s.clase==="acusa"?acusados(st,s.respuestas):cuatro(st,s.respuestas);
+  const msg={tipo:"mensaje",id:s.id,clase:s.clase,quien,grupo,nombre:alias&&!st.recuerdos.includes(alias.si)?alias.nombre:quien,rol:luego&&st.recuerdos.includes(luego.si)?luego.rol:rol,texto:cita(st,azar(s.variantes.filter(t=>t!==dicho))),
+    opciones:rs.map(r=>repite(st,r)?{...valora(r,quien),m:-1,p:0,total:-1,reaccion:"😐",replica:st.duelo.reglas.repetida}:valora(r,quien)),
     segundos:st.duelo?st.duelo.reglas.segundos:0};
+  if(st.recuerdos.includes("boti_activo")&&!st.boti&&!s.clase&&quien!=="Boti"&&Math.random()<.5)contestaBoti(st,msg);
+  return msg;
+}
+
+// Una vez por partida, Boti contesta por ti. Nunca con algo que te cueste un aviso o la partida.
+function contestaBoti(st,msg){
+  const puede=msg.opciones.filter(r=>!r.aviso&&!r.final&&r.texto[0]!=="("&&r.total>-PACIENCIA[st.rango]);
+  if(!puede.length)return;
+  st.boti=true;msg.boti=azar(puede);
+  const luego=Object.values(D.situaciones).find(s=>s.clase==="boti");
+  st.agenda.push({id:luego.id,dia:st.dia,tras:0,seguido:true});
 }
 
 // En el duelo de Victoria cada palabra vacía solo vale una vez.
@@ -127,6 +182,7 @@ function responde(st,msg,r){
   st.tipos[r.tipo]=(st.tipos[r.tipo]||0)+1;
   if(!st.peor||r.total<st.peor.total)st.peor={total:r.total,texto:r.texto,quien:deQuien(msg.quien)};
   recuerda(st,r.recuerda);
+  anotaCaso(st,msg,r,hechos);
   // Lo que se dice se queda dicho. Lo que va entre paréntesis se hace, no se dice.
   if((r.tipo==="Borde"||r.tipo==="Pelota")&&r.texto[0]!=="("&&msg.quien!=="Irene"){
     st.dichos.push({tipo:r.tipo,texto:r.texto,a:deQuien(msg.nombre||msg.quien),dia:st.dia});
@@ -246,6 +302,6 @@ function finDelDia(st){
   return res;
 }
 
-return {D,ESCALONES,NECESITA,MAX_AVISOS,TOPE_BARRA,contrae,nuevaPartida,siguiente,responde,diaSemana};
+return {D,ESCALONES,NECESITA,MAX_AVISOS,TOPE_BARRA,PISTAS,contrae,temaPista,nuevaPartida,siguiente,responde,diaSemana};
 })();
 if(typeof module!=="undefined")module.exports=Motor;

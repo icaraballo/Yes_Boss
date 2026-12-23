@@ -10,15 +10,17 @@ const persona=acierto=>o=>Math.random()<acierto?mejor(o):azar(o);
 const FORMAS={"Al azar":azar,"Acierta el 30 %":persona(.3),"Acierta el 50 %":persona(.5),"Acierta el 70 %":persona(.7),"Acierta el 85 %":persona(.85),"Siempre la mejor":mejor,
   "Siempre profesional":tipo("Profesional"),"Siempre pelota":tipo("Pelota"),"Siempre borde":tipo("Borde"),"Siempre mixta":tipo("Mixto")};
 
+let caso=null; // el caso del yogur pasa de una partida a otra, como en el juego
 function juega(elige){
-  const st=M.nuevaPartida();let duelos=0,ganados=0,repes=0,vistos=new Set(),dichos=0;
+  const st=M.nuevaPartida(caso);let duelos=0,ganados=0,repes=0,vistos=new Set(),dichos=0;
   for(let i=0;i<5000&&!st.fin;i++){
     const s=M.siguiente(st);if(s.tipo==="dia")continue;
     if(!s.opciones||s.opciones.length!==4)throw new Error("Sin 4 opciones");
     if(!st.duelo){dichos++;const k=s.quien+s.texto;if(vistos.has(k))repes++;vistos.add(k)}
-    for(const h of M.responde(st,s,elige(s.opciones)))if(h.tipo==="finDuelo"){duelos++;if(h.gana)ganados++}
+    for(const h of M.responde(st,s,s.boti||elige(s.opciones)))if(h.tipo==="finDuelo"){duelos++;if(h.gana)ganados++}
   }
   if(!st.fin)throw new Error("Partida sin fin");
+  caso=st.caso;
   return {fin:st.fin,mensajes:st.mensajes,dia:st.dia,duelos,ganados,repes,dichos};
 }
 const med=a=>a.sort((x,y)=>x-y)[a.length>>1],pc=(a,b)=>b?Math.round(100*a/b)+" %":"—";

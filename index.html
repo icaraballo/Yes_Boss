@@ -107,6 +107,9 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .finales{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
 .finales li{padding:6px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
 .finales .no{color:var(--mute)}
+.sosp{display:grid;gap:6px;margin-top:8px}
+.sosp button{text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:44px;font-size:14px}
+.sosp small{display:block;color:var(--mute);font-size:12px}.sosp [aria-pressed=true]{opacity:.5;text-decoration:line-through}
 .ppl{display:flex;flex-wrap:wrap;gap:6px}
 .ppl span{font-size:12px;padding:3px 8px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
 </style>
@@ -131,11 +134,18 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     <h2>Tus finales <span id="nfin"></span></h2>
     <ul class="finales" id="finales"></ul>
   </section>
+  <section class="card">
+    <h2>El caso del yogur <span id="ncaso"></span></h2>
+    <ul class="finales" id="pistas"></ul>
+    <p class="hint">Las pistas se guardan de una partida a otra. Toca a quien descartes.</p>
+    <div class="sosp" id="sosp"></div>
+    <p class="hint" id="resueltos"></p>
+  </section>
 </aside>
 </div>
 
-<script src="src/data.js?v=0.9"></script>
-<script src="src/motor.js?v=0.9"></script>
-<script src="src/game.js?v=0.9"></script>
+<script src="src/data.js?v=0.10"></script>
+<script src="src/motor.js?v=0.10"></script>
+<script src="src/game.js?v=0.10"></script>
 </body>
 </html>

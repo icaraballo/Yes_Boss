@@ -1,6 +1,6 @@
 // La pantalla: pinta lo que dice el motor (src/motor.js) y le pasa lo que elige el jugador.
 {
-const {D,ESCALONES,NECESITA,MAX_AVISOS,TOPE_BARRA}=Motor;
+const {D,ESCALONES,NECESITA,MAX_AVISOS,TOPE_BARRA,PISTAS}=Motor;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ini=n=>n.split(" ").map(w=>w[0]).join("").slice(0,2);
@@ -23,6 +23,29 @@ function pintaFinales(){
   $("nfin").textContent=`${ids.filter(i=>v.includes(i)).length} de ${ids.length}`;
   $("finales").innerHTML=ids.map(i=>{const f=D.finales[i],si=v.includes(i);
     return `<li class="${si?"":"no"}">${f.clase==="final"?"🏢":"📦"} ${si?esc(f.titulo):"???"}</li>`}).join("");
+}
+
+// ---------- El caso del yogur (también en este navegador) ----------
+const CLAVE_CASO="yesboss_yogur";
+function leeCaso(){
+  try{
+    const c=JSON.parse(localStorage.getItem(CLAVE_CASO)),listas=["pistas","resueltos","conocidos","tachados"];
+    return c&&listas.every(k=>Array.isArray(c[k]))?c:null;
+  }catch{return null}
+}
+function guardaCaso(){
+  let ok=true;try{localStorage.setItem(CLAVE_CASO,JSON.stringify(st.caso))}catch{ok=false}
+  pintaCaso(ok);
+}
+function pintaCaso(guardado=true){
+  const c=st.caso,nombre=id=>D.sospechosos.find(s=>s.id===id).nombre;
+  $("ncaso").textContent=`· ${c.pistas.length} de ${PISTAS} pistas`;
+  $("pistas").innerHTML=c.pistas.map(id=>`<li>🔎 ${esc(Motor.temaPista(id))}</li>`).join("")||`<li class="no">Aún no hay pistas</li>`;
+  $("sosp").innerHTML=D.sospechosos.filter(s=>s.ficha).map(s=>`<button data-n="${esc(s.nombre)}" aria-pressed="${c.tachados.includes(s.nombre)}"><b>${esc(s.nombre)}</b><small>${c.conocidos.includes(s.nombre)?esc(s.ficha):"Aún no te ha escrito"}</small></button>`).join("");
+  $("sosp").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    const n=b.dataset.n;c.tachados=c.tachados.includes(n)?c.tachados.filter(x=>x!==n):[...c.tachados,n];guardaCaso();
+  });
+  $("resueltos").textContent=(c.resueltos.length?`🏅 Casos resueltos: ${c.resueltos.length} (${c.resueltos.map(nombre).join(", ")}). `:"")+(guardado?"":"No se ha podido guardar en tu navegador.");
 }
 
 // ---------- Piezas ----------
@@ -78,10 +101,17 @@ function pintaBarra(n){
 async function turno(){
   const s=Motor.siguiente(st);
   if(s.tipo==="dia")return dia(s);
+  guardaCaso();
   cabecera(s.quien,s.rol,s.nombre);
   await escribe(s.quien,s.texto,s.segundos?450:600+Math.random()*500,s.nombre);
-  const r=await elige(s);
+  const r=s.boti?await porBoti(s):await elige(s);
   await contesta(s,r);
+}
+
+// Boti no pregunta: contesta.
+async function porBoti(s){
+  await espera(1200);sys("🤖 Boti ha contestado por ti");await espera(500);
+  return s.boti;
 }
 
 // Enseña las cuatro respuestas y espera. En un duelo con reloj devuelve null si se acaba el tiempo.
@@ -102,6 +132,7 @@ function elige(s){
 
 async function contesta(s,r){
   const hechos=Motor.responde(st,s,r);
+  guardaCaso();
   if(!r){
     sys("Has tardado demasiado","bad");
     await escribe(s.quien,"¿?",500);
@@ -138,6 +169,9 @@ async function cuenta(hechos){
       pintaBarra(h.sube);await espera(700);pintaBarra(h.barra);
       sys(h.barra?`${h.ronda} de ${h.rondas} · ${h.barra<=3?"El entusiasmo está por los suelos":"El entusiasmo aguanta"}`:"Se ha acabado el entusiasmo",h.barra>3?"":"bad");
     }
+    else if(h.tipo==="pista")sys(`🔎 Pista del yogur: ${h.texto.toLowerCase()} (${h.n} de ${h.de})`);
+    else if(h.tipo==="casoResuelto")sys("🏅 Has resuelto el caso del yogur","up");
+    else if(h.tipo==="casoFallo")sys("🥄 El caso del yogur sigue abierto. Con el lío se ha perdido una pista","bad");
     else if(h.tipo==="quitaAviso")sys("RRHH rompe uno de tus avisos ✂️");
     else if(h.tipo==="duelo"){
       await espera(700);cabecera(h.quien);
@@ -188,11 +222,11 @@ function final(f){
 }
 
 function empieza(){
-  st=Motor.nuevaPartida();
+  st=Motor.nuevaPartida(st?st.caso:leeCaso());
   for(const id of ["feed","opts"])$(id).innerHTML="";
   $("typing").textContent="";$("reloj").hidden=true;pintaBarra(null);
   sys("Día 1 · lunes · Te acabas de incorporar como becario");
-  pinta();pintaFinales();turno();
+  pinta();pintaFinales();guardaCaso();turno();
 }
 
 $("ppl").innerHTML=Object.entries(D.personajes).filter(([,p])=>!p.grupo).map(([n,p])=>`<span title="${esc(p.rol)}">${esc(p.alias?p.alias.nombre:n)}</span>`).join("");

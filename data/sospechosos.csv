@@ -1,0 +1,11 @@
+ID,Sospechoso,Pistas,Ficha,Peso
+paco,Paco,desorden pronto tercera diestra,Entra pronto · 3.ª planta · lo deja todo por medio · diestro,10
+oscar,Óscar,desorden pronto cuarta diestra,Entra pronto · 4.ª planta · lo deja todo por medio · diestro,10
+beatriz,Beatriz,orden pronto tercera zurda,Entra pronto · 3.ª planta · recoge todo · zurda,10
+marta,Marta,orden pronto cuarta diestra,Entra pronto · 4.ª planta · recoge todo · diestra,10
+dani,Dani,orden tarde tercera zurda,Se va tarde · 3.ª planta · recoge todo · zurdo,10
+nuria,Nuria,orden tarde cuarta diestra,Se va tarde · 4.ª planta · recoge todo · diestra,10
+ruben,Rubén,desorden tarde tercera zurda,Se va tarde · 3.ª planta · lo deja todo por medio · zurdo,10
+samuel,Samuel,desorden tarde cuarta zurda,Se va tarde · 4.ª planta · lo deja todo por medio · zurdo,10
+emilio,Don Emilio,desorden tarde cuarta puntoycoma,,5
+nadie,Nadie,orden tarde tercera caducado,,5

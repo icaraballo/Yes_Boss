@@ -17,11 +17,12 @@ OUT = ROOT / "src" / "data.js"
 
 RANGOS = ["Becario", "Junior", "Senior", "Responsable", "Director", "CEO"]
 TIPOS = {"Profesional", "Pelota", "Mixto", "Neutro", "Borde"}
-CLASES = {"", "detalle", "inicio", "seguimiento", "duelo", "alterna", "epilogo"}
+CLASES = {"", "detalle", "inicio", "seguimiento", "duelo", "alterna", "epilogo",
+          "pista", "acusa", "boti"}
 # Lo que recuerda el motor por su cuenta: las historias que toca sortear (SORTEO) y el rango alcanzado.
 DEL_MOTOR = {"toca_dani", "toca_raquel", "toca_julian", "toca_tarta", "toca_pilar", "toca_nomina",
              "victor_persona", "victor_planta", "samuel_pierde", "samuel_rico", "toca_rosa", "sin_rosa",
-             "fue_borde", "fue_pelota"} | {f"soy_{r.lower()}" for r in RANGOS[1:]}
+             "fue_borde", "fue_pelota", "toca_boti", "toca_leche"} | {f"soy_{r.lower()}" for r in RANGOS[1:]}
 DIAS = {"lunes", "martes", "miércoles", "jueves", "viernes"}
 
 # Reacción que se ve según el ánimo del jefe (columna «Ánimo» de por_jefe.csv).
@@ -40,7 +41,7 @@ COLORES = {
     "El grupo": "#5b5fc7", "Andrés": "#7d8a3c", "Nacho": "#3f8f4f", "Víctor": "#5f6f86", "Samuel": "#b8862a",
     "Álex": "#2f6f9f", "Lucía": "#a8487a", "Joserra": "#7a8f2f", "Rosa": "#a05a6a",
     "Don Emilio": "#2b2b38", "Anselmo": "#7f8f8a", "Señor Olmedo": "#94703a", "Kevin": "#3a5fc0", "Irene": "#4d4d5c",
-    "Recién llegado": "#8b8f3a",
+    "Recién llegado": "#8b8f3a", "Boti": "#4c86d9",
 }
 
 errores = []
@@ -93,6 +94,11 @@ def main():
             if x and x["si"] not in recuerdos:
                 errores.append(f"{n}: ninguna respuesta recuerda '{x['si']}'")
 
+    # El caso del yogur: quién puede ser y qué pistas deja. El motor recuerda caso_… y es_… del culpable.
+    sospechosos = [{"id": s["ID"], "nombre": s["Sospechoso"], "pistas": s["Pistas"].split(), "ficha": s["Ficha"], "peso": int(s["Peso"])}
+                   for s in leer("sospechosos.csv")]
+    del_caso = {f"es_{s['id']}" for s in sospechosos} | {f"caso_{p}" for s in sospechosos for p in s["pistas"]}
+
     situaciones = {}
     for s in leer("situaciones.csv"):
         i = s["ID"]
@@ -106,7 +112,7 @@ def main():
         if s["Quién escribe"] != "Cualquiera" and s["Quién escribe"] not in personajes:
             errores.append(f"{i}: personaje desconocido '{s['Quién escribe']}'")
         for c in s["Si"].split():
-            if c not in DIAS | DEL_MOTOR and c.lstrip("!") not in recuerdos:
+            if c not in DIAS | DEL_MOTOR | del_caso and c.lstrip("!") not in recuerdos:
                 errores.append(f"{i}: ninguna respuesta recuerda '{c}'")
         variantes = [s[f"Variante {n}"] for n in (1, 2, 3)]
         if not all(variantes):
@@ -115,6 +121,8 @@ def main():
             "id": i, "rango": RANGOS.index(s["Rango"]), "quien": s["Quién escribe"], "clase": s["Clase"],
             "si": s["Si"].split(), "unaVez": s["Una vez"] == "sí", "variantes": variantes, "respuestas": [],
         }
+        if s["Clase"] == "pista":
+            situaciones[i]["tema"] = s["Tema"]  # es lo que se lee en el apartado del caso
 
     por_clave = {}
     for r in respuestas:
@@ -134,7 +142,7 @@ def main():
                 lleva = {"id": m[4], "dias": int(m[5] or 0)}
                 if m[1]:
                     lleva |= {"si": m[1], "otra": {"id": m[2], "dias": int(m[3] or 0)}}
-                    if m[1] not in recuerdos | DEL_MOTOR:
+                    if m[1] not in recuerdos | DEL_MOTOR | del_caso:
                         errores.append(f"{donde}: ninguna respuesta recuerda '{m[1]}'")
         nueva = {
             "texto": r["Respuesta"], "tipo": r["Tipo"], "m": num(r["Mérito"]), "p": num(r["Peloteo"]),
@@ -186,6 +194,18 @@ def main():
                 if faltan:
                     errores.append(f"{i} · {r['texto']}: falta en por_jefe.csv {', '.join(faltan)}")
 
+    # Cada pista necesita su situación, y cada sospechoso, su respuesta en la acusación.
+    con_pista = {c for s in situaciones.values() if s["clase"] == "pista" for c in s["si"]}
+    acusables = {r["lleva"].get("si") for s in situaciones.values() if s["clase"] == "acusa" for r in s["respuestas"] if r["lleva"]}
+    for s in sospechosos:
+        for p in s["pistas"]:
+            if f"caso_{p}" not in con_pista:
+                errores.append(f"sospechosos.csv, {s['nombre']}: ninguna situación da la pista '{p}'")
+        if f"es_{s['id']}" not in acusables:
+            errores.append(f"sospechosos.csv, {s['nombre']}: no se le puede acusar")
+        if s["ficha"] and s["nombre"] not in personajes:
+            errores.append(f"sospechosos.csv: personaje desconocido '{s['nombre']}'")
+
     duelos = []
     for d in leer("duelos.csv"):
         rondas = [i for i, s in situaciones.items() if s["clase"] == "duelo" and s["quien"] == d["Jefe"]]
@@ -229,7 +249,7 @@ def main():
         sys.exit(1)
 
     datos = {"rangos": RANGOS, "personajes": personajes, "jefes": jefes, "situaciones": situaciones,
-             "duelos": duelos, "avisos": avisos, "finales": finales}
+             "duelos": duelos, "sospechosos": sospechosos, "avisos": avisos, "finales": finales}
     js = "// Generado por tools/build_data.py a partir de data/*.csv. No editar a mano.\n"
     js += f"const DATOS={json.dumps(datos, ensure_ascii=False, separators=(',', ':'))};\n"
     js += "if(typeof module!==\"undefined\")module.exports=DATOS;\n"
