@@ -9,7 +9,9 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const ini=n=>n.split(" ").map(w=>w[0]).join("").slice(0,2);
 const fmt=x=>(Math.round(x*10)/10).toString().replace(".",",");
 let st,dev=false,busy=false;
-function fresh(){st={rank:0,step:0,m:0,p:0,turn:0,day:1,dm:0,dp:0,recent:[],queue:null}}
+function fresh(){st={rank:0,step:0,m:0,p:0,turn:0,today:0,day:1,dm:0,dp:0,recent:[],queue:null,over:false}}
+// Como setTimeout, pero no hace nada si entretanto ha empezado otra partida.
+function later(fn,ms){const game=st;setTimeout(()=>{if(st===game)fn()},ms)}
 function avatar(n){const c=(P[n]||[])[3]||"var(--acc)";return `<div class="av" style="background:${c}">${esc(ini(n))}</div>`}
 function scroll(){const f=$("feed");f.scrollTop=f.scrollHeight}
 function add(html){const f=$("feed");f.insertAdjacentHTML("beforeend",html);while(f.children.length>60)f.firstElementChild.remove();scroll();return f.lastElementChild}
@@ -33,16 +35,16 @@ function pool(){
   return S.filter(s=>!s[6]&&(lvl>=1||s[1]==="Becario")&&!st.recent.includes(s[0]));
 }
 function next(){
-  if(st.turn>0&&st.turn%TURNS_PER_DAY===0&&!st.queue&&!st.dayShown){return endDay()}
-  st.dayShown=false;
-  let sit,who;
-  if(st.queue){sit=S.find(s=>s[0]===st.queue.id);who=st.queue.who;st.queue=null}
+  // Si hay un seguimiento pendiente, el día acaba cuando se conteste.
+  if(st.today>=TURNS_PER_DAY&&!st.queue)return endDay();
+  let sit,who,said;
+  if(st.queue){sit=S.find(s=>s[0]===st.queue.id);who=st.queue.who;said=st.queue.said;st.queue=null}
   else{let pl=pool();if(!pl.length){st.recent=[];pl=pool()}sit=rnd(pl);who=sit[2]==="Cualquiera"?rnd(JEFES):sit[2]}
   st.recent.push(sit[0]);if(st.recent.length>8)st.recent.shift();
-  const txt=sit[3+Math.floor(Math.random()*3)];
+  const txt=rnd(sit.slice(3,6).filter(t=>t!==said)); // sin repetir lo que acaba de decir
   head(who);
   $("typing").textContent=`${who} está escribiendo…`;
-  setTimeout(()=>{
+  later(()=>{
     $("typing").textContent="";
     add(`<div class="msg">${avatar(who)}<div><div class="who">${esc(who)}</div><div class="bub">${esc(txt)}</div></div></div>`);
     showOpts(sit,who);
@@ -72,9 +74,9 @@ function choose(r,sit,who){
   const silent=r[1].startsWith("(");
   const me=add(`<div class="msg me"><div class="av" style="background:#f2a93b">Tú</div><div><div class="bub">${silent?"<i>"+esc(r[1])+"</i>":esc(r[1])}</div></div></div>`);
   const [m,p]=score(r,who);
-  st.m+=m;st.p+=p;st.dm+=m;st.dp+=p;st.turn++;
+  st.m+=m;st.p+=p;st.dm+=m;st.dp+=p;st.turn++;st.today++;
   const tot=m+p;const delta=tot>=3?2:tot>0?1:tot<0?-1:0;
-  setTimeout(()=>{
+  later(()=>{
     const bub=me.querySelector(".bub");
     if(r[5]==="Visto")bub.insertAdjacentHTML("afterend",`<div class="seen">Visto</div>`);
     else if(r[5]&&r[5]!=="—")bub.insertAdjacentHTML("beforeend",`<span class="reac">${esc(r[5])}</span>`);
@@ -82,16 +84,17 @@ function choose(r,sit,who){
     scroll();
   },500);
   const rep=reply(r,sit,who);
-  setTimeout(()=>{
+  later(()=>{
     if(rep&&rep!=="—"){
       $("typing").textContent=`${who} está escribiendo…`;
-      setTimeout(()=>{$("typing").textContent="";add(`<div class="msg">${avatar(who)}<div><div class="who">${esc(who)}</div><div class="bub">${esc(rep)}</div></div></div>`);after()},700);
+      later(()=>{$("typing").textContent="";add(`<div class="msg">${avatar(who)}<div><div class="who">${esc(who)}</div><div class="bub">${esc(rep)}</div></div></div>`);after()},700);
     }else after();
   },1100);
   function after(){
     move(delta);
-    if(r[7])st.queue={id:r[7],who};
-    setTimeout(next,900);
+    if(st.over)return;
+    if(r[7])st.queue={id:r[7],who,said:rep};
+    later(next,900);
   }
 }
 function move(delta){
@@ -111,7 +114,7 @@ function move(delta){
   drawSide();
 }
 function endDay(){
-  st.dayShown=true;
+  st.today=0;
   const dm=st.dm,dp=st.dp;let tag;
   if(dm<0&&dp<0)tag="Bajo sospecha";
   else if(dm>=4&&dp>=4)tag="Lo tiene todo controlado";
@@ -123,12 +126,13 @@ function endDay(){
   el.querySelector("button").onclick=e=>{e.target.disabled=true;st.day++;st.dm=0;st.dp=0;sys(`Día ${st.day}`);next()};
 }
 function win(){
+  st.over=true;
   $("opts").innerHTML="";
   add(`<div class="day"><h3>Eres CEO</h3><p>Lo has conseguido en ${st.day} días y ${st.turn} mensajes.</p><div class="tag">Fin de la partida</div><button>Volver a empezar</button></div>`).querySelector("button").onclick=start;
   drawSide();
 }
 function start(){
-  fresh();$("feed").innerHTML="";$("opts").innerHTML="";
+  fresh();$("feed").innerHTML="";$("opts").innerHTML="";$("typing").textContent="";
   $("ppl").innerHTML=Object.keys(P).map(n=>`<span title="${esc(P[n][0])}">${esc(n)}</span>`).join("");
   sys("Día 1 · Te acabas de incorporar como becario");
   drawSide();next();
