@@ -3,8 +3,10 @@
 const Motor=(()=>{
 const D=typeof DATOS!=="undefined"?DATOS:require("./data.js");
 
-const ESCALONES=[5,6,7,8,9,0];            // por rango; CEO no tiene
-const NECESITA=r=>({m:8+8*r,p:6+8*r});  // mérito y peloteo para ascender
+const ESCALONES=[5,6,10,12,14,0];         // por rango; CEO no tiene
+// Mérito y peloteo que hacen falta para ascender desde cada rango. CEO no asciende: repite el último.
+const PARA_SUBIR=[[8,6],[16,14],[30,26],[46,40],[64,56]];
+const NECESITA=r=>{const [m,p]=PARA_SUBIR[Math.min(r,PARA_SUBIR.length-1)];return {m,p}};
 // Una respuesta tan mala como esto cuesta un aviso. Cuanto más arriba, menos se perdona.
 const PACIENCIA=[4,3,2.5,2,2];
 const POR_DIA=8;                          // mensajes por día
