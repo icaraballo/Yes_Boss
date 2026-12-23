@@ -9,6 +9,7 @@ const NECESITA=r=>({m:8+8*r,p:6+8*r});  // mérito y peloteo para ascender
 const PACIENCIA=[4,3,2.5,2,2];
 const POR_DIA=8;                          // mensajes por día
 const MAX_AVISOS=3;
+const VUELVE=.3;                          // probabilidad de que salga algo que depende de lo que contestaste
 const DIA_INVISIBLE=20;                   // si al acabar este día no eres CEO, final «invisible»
 const SEMANA=["lunes","martes","miércoles","jueves","viernes"];
 
@@ -17,9 +18,12 @@ const baraja=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Ma
 const diaSemana=st=>SEMANA[(st.dia-1)%5];
 
 function nuevaPartida(){
-  return {rango:0,escalon:0,m:0,p:0,avisos:0,mensajes:0,hoy:0,dia:1,hoyM:0,hoyP:0,
+  const st={rango:0,escalon:0,m:0,p:0,avisos:0,mensajes:0,hoy:0,dia:1,hoyM:0,hoyP:0,
     usos:{},ultimas:[],ultimoJefe:null,recuerdos:[],agenda:[],duelo:null,
     tipos:{},peor:null,fin:null};
+  // Las historias de clase «inicio» empiezan siempre el primer día, tras un par de mensajes.
+  for(const s of Object.values(D.situaciones))if(s.clase==="inicio")st.agenda.push({id:s.id,dia:1,tras:2});
+  return st;
 }
 
 function cumple(st,s){
@@ -30,6 +34,8 @@ function cumple(st,s){
 // Primero lo que menos ha salido, y repartiendo entre quienes escriben para que nadie acapare.
 function sortea(st){
   const posibles=Object.values(D.situaciones).filter(s=>!s.clase&&cumple(st,s)&&!st.ultimas.includes(s.id));
+  const delPasado=posibles.filter(s=>s.unaVez&&s.si.some(c=>st.recuerdos.includes(c)));
+  if(delPasado.length&&Math.random()<VUELVE)return azar(delPasado);
   const usos=s=>st.usos[s.id]||0;
   const menos=Math.min(...posibles.map(usos));
   const porJefe={};
@@ -46,10 +52,10 @@ function siguiente(st){
     const s=D.situaciones[st.duelo.rondas[st.duelo.ronda]];
     return mensaje(st,s,st.duelo.reglas.jefe,null);
   }
-  const toca=st.agenda.findIndex(a=>a.dia<=st.dia);
+  const toca=st.agenda.findIndex(a=>a.dia<st.dia||(a.dia===st.dia&&st.hoy>=a.tras));
   // Lo que sigue a la respuesta anterior va antes que el fin del día.
   if(st.hoy>=POR_DIA&&!(toca>=0&&st.agenda[toca].seguido))return finDelDia(st);
-  if(toca>=0){const [a]=st.agenda.splice(toca,1);return mensaje(st,D.situaciones[a.id],a.quien,a.dicho)}
+  if(toca>=0){const [a]=st.agenda.splice(toca,1);const s=D.situaciones[a.id];return mensaje(st,s,s.quien==="Cualquiera"?a.quien:s.quien,a.dicho)}
   const s=sortea(st);
   const jefes=D.jefes.filter(j=>j!==st.ultimoJefe);
   return mensaje(st,s,s.quien==="Cualquiera"?azar(jefes):s.quien,null);
@@ -71,7 +77,7 @@ function valora(r,quien){
   if(quien==="Marta"&&r.tipo==="Borde"){if(m<0)m*=2;if(p<0)p*=2}
   const reaccion=per.reacciona||!v.reaccion||v.reaccion==="—"?v.reaccion:"Visto";
   return {texto:r.texto,tipo:r.tipo,m,p,total:m+p,reaccion,replica:v.replica==="—"?"":v.replica,
-    lleva:r.lleva,recuerda:r.recuerda,aviso:v.aviso};
+    lleva:r.lleva,recuerda:r.recuerda,aviso:v.aviso,final:r.final};
 }
 
 // Aplica la respuesta (null si se ha acabado el tiempo en un duelo) y devuelve lo que ocurre.
@@ -82,7 +88,8 @@ function responde(st,msg,r){
   st.tipos[r.tipo]=(st.tipos[r.tipo]||0)+1;
   if(!st.peor||r.total<st.peor.total)st.peor={total:r.total,texto:r.texto,quien:msg.quien};
   for(const f of r.recuerda)if(!st.recuerdos.includes(f))st.recuerdos.push(f);
-  if(r.lleva)st.agenda.push({id:r.lleva.id,quien:msg.quien,dia:st.dia+r.lleva.dias,seguido:!r.lleva.dias,dicho:r.replica});
+  if(r.lleva)st.agenda.push({id:r.lleva.id,quien:msg.quien,dia:st.dia+r.lleva.dias,tras:r.lleva.dias?Math.floor(Math.random()*5):0,seguido:!r.lleva.dias,dicho:r.replica});
+  if(r.final){acaba(st,r.final,hechos);return hechos}
   if(r.aviso||r.total<=-PACIENCIA[st.rango]){aviso(st,msg.quien,"respuesta",hechos);if(st.fin)return hechos}
   mueve(st,r.total>=3?2:r.total>0?1:r.total<0?-1:0,hechos);
   return hechos;

@@ -17,7 +17,7 @@ OUT = ROOT / "src" / "data.js"
 
 RANGOS = ["Becario", "Junior", "Senior", "Responsable", "Director", "CEO"]
 TIPOS = {"Profesional", "Pelota", "Mixto", "Neutro", "Borde"}
-CLASES = {"", "seguimiento", "duelo"}
+CLASES = {"", "inicio", "seguimiento", "duelo"}
 DIAS = {"lunes", "martes", "miércoles", "jueves", "viernes"}
 
 # Reacción que se ve según el ánimo del jefe (columna «Ánimo» de por_jefe.csv).
@@ -27,6 +27,7 @@ REACCION = {2: "❤️", 1: "👍", 0: "Visto", -1: "😐", -2: "😮", -3: "�
 COLORES = {
     "Ramírez": "#c0563b", "Laura": "#2f7a6b", "Iker": "#6a7d2b", "Marta": "#8a5aa8",
     "Fernando Aguirre": "#3c4a63", "Sonia": "#d0487a", "Gorka": "#b88a1c", "Beatriz": "#1f6fb2",
+    "Maite": "#a34a28", "Patricia": "#4b7fa3", "Borja": "#3f9152", "Repartidor": "#7a5a3a", "Becario nuevo": "#8b8f3a",
 }
 
 errores = []
@@ -105,7 +106,7 @@ def main():
         nueva = {
             "texto": r["Respuesta"], "tipo": r["Tipo"], "m": num(r["Mérito"]), "p": num(r["Peloteo"]),
             "reaccion": r["Reacción"], "replica": r["Réplica"], "lleva": lleva,
-            "recuerda": r["Recuerda"].split(), "aviso": r["Aviso"] == "sí", "jefes": {},
+            "recuerda": r["Recuerda"].split(), "aviso": r["Aviso"] == "sí", "final": r["Final"], "jefes": {},
         }
         if (r["Situación"], r["Respuesta"]) in por_clave:
             errores.append(f"{donde}: respuesta repetida")
@@ -153,6 +154,9 @@ def main():
 
     finales = {f["ID"]: {"clase": f["Clase"], "jefe": f["Jefe"], "titulo": f["Título"], "texto": f["Texto"]}
                for f in leer("finales.csv")}
+    for r in por_clave.values():
+        if r["final"] and r["final"] not in finales:
+            errores.append(f"{r['texto']}: final desconocido '{r['final']}'")
 
     avisos = {"respuesta": [], "dia": [], "duelo": []}
     for a in leer("avisos.csv"):

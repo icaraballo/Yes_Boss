@@ -62,3 +62,63 @@ DG3,Becario,Duelo 3,Gorka,duelo,,,¿Quién está en copia?,Ese correo de ayer. �
 DG4,Becario,Duelo 4,Gorka,duelo,,,¿Porcentaje?,¿En cuánto vas?,Número. Ya.
 DG5,Becario,Duelo 5,Gorka,duelo,,,¿Qué hacías entre las 10:02 y las 10:09?,De 10:02 a 10:09. Explícate.,Hay un hueco a las 10:02. ¿Qué era?
 DG6,Becario,Duelo 6,Gorka,duelo,,,Última. ¿Te escribo mucho?,Última pregunta. ¿Soy pesado?,La última. ¿Demasiados mensajes?
+LT1,Becario,Lo tuyo 1: la petición,Marta,inicio,,,¡Bienvenido! 😊 ¿Te falta algo en tu sitio?,Hola 😊 ¿Qué tal tu mesa? ¿Necesitas algo?,¡Hola! 😊 Aquí cuidamos a la gente. ¿Te hace falta algo?
+LT2,Becario,Lo tuyo 2: lo vemos,Maite,seguimiento,,,¿Lo de la silla es tuyo? Lo vemos.,Silla. Sí. Ahora no puedo.,Me dicen que quieres una silla. Recuérdamelo.
+LT3,Becario,Lo tuyo 3: catorce modelos,Patricia,seguimiento,,,Maite me ha pasado lo de tu silla. ¿Con reposabrazos o sin?,Tengo lo de tu silla. Hay 14 modelos. No estoy bien.,Sobre tu silla: ¿gris o gris oscuro? Piénsalo. Yo también.
+LT4,Becario,Lo tuyo 4: sillas en dirección,Sonia,seguimiento,,,¡¡Estrenamos sillas en dirección!! 🎉 ¡Son una nube! ☁️,¡Mirad qué sillas nuevas tenemos las jefas! 😍🪑,¡Sillas nuevas para los que lideran! ✨ ¡Masaje incluido!
+LT5,Becario,Lo tuyo 5: el atajo,Borja,seguimiento,,,"Tío, ¿sigues con esa silla? Lo digo en casa y la tienes hoy.","¿Eso que suena es tu silla? Hago una llamada y arreglado, tío.","Tío, te he visto caerte. ¿Quieres que te consiga una silla?"
+LT6,Becario,"Lo tuyo, final: la silla de Borja",Borja,seguimiento,,,"¿Te ha llegado la silla? La he subido yo. En ascensor, pero la he subido.","Tío, ya tienes silla. Le he puesto un lazo.","Silla entregada, tío. La he probado y me he dormido. Es buena."
+LT7,Becario,Lo tuyo 6: ahora ya no puedo,Maite,seguimiento,,,Lo de tu silla no se me olvida. Ahora ya no puedo.,¿Teníamos algo tuyo pendiente? Dímelo mañana.,Lo tuyo va el siguiente. Detrás de otras cosas.
+LT8,Becario,"Lo tuyo, final: llega para otro",Maite,seguimiento,,,Silla comprada. Ha llegado a nombre de Ramírez. Lo vemos.,Tu silla está aquí. Ramírez está sentado en ella.,Buenas noticias: hay silla. Malas: la tiene Ramírez.
+LT9,Becario,"Lo tuyo, final: el paquete con ruedas",Repartidor,seguimiento,,,Estoy abajo con un paquete sin nombre. Pesa y tiene ruedas.,Traigo una caja que pone «silla». No pone de quién.,Paquete sin dueño. Se mueve solo. ¿Lo quieres?
+LT10,Becario,"Lo tuyo, final: la silla de Maite",Maite,seguimiento,,,Lo que me dijiste ayer. Tienes razón. Te he dejado mi silla.,Lo tuyo sí importa. Es que no te lo dije. Quédate mi silla.,"Te he dejado mi silla. Total, siempre estoy en otra sala."
+LT11,Becario,Lo tuyo: ahora te toca a ti,Becario nuevo,seguimiento,,,"Hola, perdona, ¿a quién le pido una silla? La mía tiene tres ruedas.","Hola, soy nuevo. No quiero molestar. Es por mi silla.","Perdona, me han dicho que lo de las sillas lo llevas tú."
+LT12,Becario,Lo tuyo: el de la silla,Becario nuevo,seguimiento,,,"Hola, soy el de la silla. Solo por recordártelo. Sin prisa.",Perdona otra vez. Ya me he aprendido hacia qué lado se cae.,"Hola. Me ha dicho Maite que te pregunte a ti. Y tú, que a Maite."
+BJ1,Becario,Preguntas para un amigo,Borja,,,,"Tío, ¿un Excel es lo mismo que un PDF? Pregunto por un amigo.","Tío, si cierro el Excel, ¿se borra el Excel?","Una duda técnica, tío: ¿la nube está en esta planta?"
+BJ2,Becario,Las 11:00,Borja,,,,"Buenos días, tío. ¿Me he perdido algo? Son las 11:00.",Ya estoy aquí. Qué mañana llevo. Son las 11:05.,"Tío, ¿la reunión de las 9:00 a qué hora era?"
+BJ3,Becario,El aplauso,Borja,,,,"Tío, me han felicitado por tu informe. No sabía cómo pararlo.","Dirección dice que mi idea es buenísima. Era la tuya, ¿no?","Me han aplaudido por lo tuyo. He saludado, por educación."
+BJ4,Becario,El patinete,Borja,,,,"Te presento mi proyecto del año, tío: un patinete corporativo.","He innovado, tío. Es un patinete.",¿Te acerco a la fotocopiadora? Tengo el patinete.
+BJ5,Becario,La familia 1: la presentación,Borja,,,sí,"Tío, mañana presento ante dirección y no sé de qué va. ¿Me ayudas?","Me toca presentar mañana, tío. Tengo la portada. Solo la portada.","Tío, ¿tú sabes qué hace mi departamento? Tengo que contarlo mañana."
+BJ6,Becario,La familia 2: ha salido bien,Borja,seguimiento,,,"¡Ha salido bien, tío! Nadie ha preguntado nada.","Han dicho «interesante», tío. ¿Eso es bueno?","Tío, lo he contado casi todo yo. He sudado."
+BJ7,Becario,La familia 3: la tarta,Borja,seguimiento,,,"Feliz cumple, tío. Te he hecho una tarta.","Baja a la cocina, que es tu cumple. No mires. Bueno, mira.","Felicidades, tío. Hay tarta. Tres pisos. No sé hacerlas pequeñas."
+BJ8,Becario,La familia 4: el secreto,Borja,seguimiento,,,"Te cuento una cosa, tío, pero no la digas. Yo quería ser pastelero.","Tío, ¿tú qué querías ser de mayor? Yo, pastelero.","No se lo cuentes a nadie, tío. Tengo un horno. Bueno, tengo tres."
+BJ9,Becario,La familia 5: la comida del domingo,Borja,seguimiento,,,El domingo comemos en casa de mi tío. Vente. Le he hablado de ti.,"Tío, mi tío quiere conocerte. Suena raro, ya lo sé.",¿Haces algo el domingo? Hay paella y Don Emilio.
+BJ10,Becario,La familia 6: la oferta,Borja,seguimiento,,,Mi tío dice que le recuerdas a él. Te ofrece mi puesto. Yo abro la pastelería.,"Le has caído genial a mi tío, tío. Te quiere en la familia. Y yo me voy con mis hornos.","Tío, dice Don Emilio que te quedes con mi despacho. ¡Y que yo haga bollos!"
+BJ11,Becario,Me debes una,Borja,,debe_borja,sí,"Tío, ¿te acuerdas de que me debes una? Di que estuve en la reunión.","Lo de la silla, tío. ¿Me cubres hoy? Estoy en el dentista. De compras.","Tío, si preguntan, he estado contigo toda la mañana."
+BJ12,Becario,Qué dicen de mí,Borja,,,,"Tío, ¿qué dicen de mí en la oficina? Sé sincero. Pero poco.","¿La gente habla de mí, tío? ¿Bien o normal?","Se han callado todos cuando he entrado, tío. ¿Es bueno?"
+BJ13,Junior,Tu jefe esta semana,Borja,,,,"Me han puesto de jefe tuyo esta semana, tío. ¿Qué te mando?","Tío, soy tu jefe hasta el viernes. Tranquilo, yo también estoy asustado.","Me toca evaluarte, tío. ¿Qué nota quieres?"
+MT1,Becario,Entro en una,Maite,,,,Entro en una. Sales tú en la siguiente. No preguntes.,Tengo 40 segundos. Dime.,Estoy en dos reuniones a la vez. Escribe corto.
+MT2,Becario,Decide tú,Maite,,,,Decide tú lo del proveedor. No me digas qué.,Elige tú. Confío. No me lo cuentes.,Decídelo y ya me enteraré.
+MT3,Becario,Mañana,Maite,,,,Lo tuyo lo vemos mañana.,Hoy imposible. ¿Mañana? Mañana tampoco.,Te llamo en cinco minutos. O el jueves.
+MT4,Becario,Un hueco de cuatro minutos,Maite,,,,Me ha salido un hueco de cuatro minutos. No sé qué hacer.,Se ha cancelado una. Tengo cuatro minutos. Estoy nerviosa.,No tengo nada hasta y cuarto. ¿Esto es normal?
+MT5,Becario,La chaqueta,Maite,,,,¿Ves mi chaqueta en la sala 3? Pues estoy ahí.,"Mi chaqueta está en la reunión. Si preguntan, he salido un momento.",Siéntate al lado de mi chaqueta. Que no parezca sola.
+MT6,Becario,"La sala 5, primera parte",Maite,,,sí,Estoy en la sala 5. No entres.,Tengo una reunión cerrada. Muy cerrada.,"Si preguntan, estoy con un cliente importante. Sala 5."
+MT7,Becario,"La sala 5, segunda parte",Maite,seguimiento,,,Lo de la sala 5. No había ningún cliente. Ya lo sabes.,Vale. Me reúno conmigo. Es la única forma de trabajar.,Te pido discreción con mi calendario. La mitad soy yo.
+MT8,Junior,Reunión falsa,Maite,,secreto_maite,sí,Te he metido en una reunión. Es falsa. Disfrútala.,De 16:00 a 17:00 tienes una conmigo. No vengas.,Mira tu calendario. «Asunto confidencial». De nada.
+MT9,Junior,Más corto,Maite,,,,He leído tu correo. Hasta la primera coma.,Tu correo tenía dos párrafos. Elige uno.,Resume. Más. Más.
+MT10,Junior,Hoy eres yo,Maite,,,,Ve tú a la reunión de las 12:00. Hoy eres yo.,"Vas en mi lugar. Si dudas, di «lo vemos».",Sustitúyeme. Nadie lo notará.
+DM1,Junior,Duelo de Maite 1,Maite,duelo,,,¿Está acabado lo del cliente?,Lo del cliente. ¿Está?,Cliente. ¿Acabado?
+DM2,Junior,Duelo de Maite 2,Maite,duelo,,,¿Puedo firmar?,Tengo el contrato delante. ¿Firmo?,Boli en la mano. ¿Firmo?
+DM3,Junior,Duelo de Maite 3,Maite,duelo,,,¿Hace falta que vaya?,La de las 17:00. ¿Voy?,¿Tengo que ir a esa?
+DM4,Junior,Duelo de Maite 4,Maite,duelo,,,¿Cómo ha ido con el cliente?,La presentación. ¿Qué tal?,¿Ha ido bien? Rápido.
+DM5,Junior,Duelo de Maite 5,Maite,duelo,,,¿Cuánto nos cuesta?,Presupuesto. ¿Mucho?,Dinero. Dime.
+DM6,Junior,Duelo de Maite 6,Maite,duelo,,,Última. ¿Por qué tú?,Última. Convénceme.,La última y entro en otra. ¿Por qué tú?
+PT1,Becario,¿Azul o verde?,Patricia,,,,"¿Azul o verde? No me digas cuál. Bueno, dime. No, espera.",Tengo dos opciones y me gustan las tres.,"Si tuvieras que elegir… No, no elijas. ¿Qué elegirías?"
+PT2,Becario,La máquina de café,Patricia,,,,Estoy en la máquina. ¿Café o té? Llevo aquí desde las 9:00.,¿Con azúcar o sin? No contestes rápido.,La máquina me ha dicho «elija una bebida». Qué agresiva.
+PT3,Becario,Un sí con reservas,Patricia,,,,Apruebo tu propuesta. Con reservas. Con muchas reservas.,Es un sí. De momento.,"Te digo que sí, pero no lo empieces."
+PT4,Becario,El correo de marzo,Patricia,,,,¿Pongo «Un saludo» o «Saludos»? El correo es de marzo.,Llevo una hora con el asunto de un correo.,Le he dado a enviar. ¿Se puede desenviar?
+PT5,Becario,El color de la web 1,Patricia,,,sí,Hay que decidir el color de la web. Sin presión. Llevamos cuatro años.,Hoy decidimos el color de la web. O mañana. ¿Tú cómo lo ves?,El color de la web sigue abierto. Desde 2022. ¿Me ayudas?
+PT6,Becario,El color de la web 2,Patricia,seguimiento,,,Azul. Decidido. Te escribo en cinco minutos para cambiarlo.,Hoy toca azul. Mañana ya veremos.,Azul. Es azul. ¿Es azul?
+PT7,Becario,"El color de la web, final: azul",Patricia,seguimiento,,,La web es azul. Lleva un día. No ha pasado nada malo.,Me han felicitado por el azul. No he sabido qué decir.,He mirado la web cuarenta veces. Sigue azul.
+PT8,Becario,"El color de la web, final: la moneda",Patricia,seguimiento,,,He tirado una moneda y ha salido azul. Voy a tirar otra para ver si le hago caso.,Te confieso una cosa: el color lo decide una moneda.,¿Tienes una moneda? La mía está cansada.
+PT9,Junior,Decidir cuándo decidir,Patricia,,,,Convoco una reunión para decidir cuándo decidimos.,No decidí nada y ha salido bien. ¿Lo repetimos?,Estoy entre decidirlo hoy y no decidirlo hoy.
+PT10,Junior,La cuarta opción,Patricia,,,,"¿Me das una tercera opción? Y una cuarta, para descartarla.",Necesito más opciones. Pero menos.,Con dos opciones me agobio. Trae seis.
+DP1,Becario,Duelo de Patricia 1,Patricia,duelo,,,¿De qué color pongo la carpeta?,Empezamos fácil. ¿Color para la carpeta?,La carpeta. ¿Color?
+DP2,Becario,Duelo de Patricia 2,Patricia,duelo,,,¿Y el logo?,"Vale. ¿Y el logo, de qué color?",Seguimos. El logo.
+DP3,Becario,Duelo de Patricia 3,Patricia,duelo,,,"Espera. Lo he pensado mejor. Verde, todo verde. ¿La carpeta?","No, no. Cambio: todo a verde. ¿Cómo dejamos la carpeta?",Olvida el azul. Me he levantado de verde. ¿La carpeta?
+DP4,Becario,Duelo de Patricia 4,Patricia,duelo,,,"¿Y el logo, entonces?","Entonces, el logo queda…",Vale. ¿Y el logo?
+DP5,Becario,Duelo de Patricia 5,Patricia,duelo,,,"Uy. La carpeta, mejor azul otra vez. Solo la carpeta. ¿Cómo queda todo?",Un cambio pequeñito: la carpeta vuelve a azul. Repíteme cómo queda.,La carpeta la prefiero azul. El logo no lo toco. ¿Resumen?
+DP6,Becario,Duelo de Patricia 6,Patricia,duelo,,,Última. ¿Te asciendo o no te asciendo?,"La última, y es la peor: ¿te asciendo?",Y ahora… ¿qué hago contigo?
+RP1,Becario,El paquete,Repartidor,,,sí,Estoy abajo con un paquete a nombre de «el de siempre».,Traigo un paquete para «quien esté». ¿Estás?,Paquete sin nombre. Pone «urgente» desde noviembre.
+RP2,Becario,El paquete: lo tienes tú,Repartidor,seguimiento,,,El paquete de ayer no era para ti. ¿Lo has abierto?,Me he equivocado de edificio. ¿Sigue cerrado el paquete?,Vengo a por el paquete de ayer. Dime que está entero.
+RP3,Becario,El paquete: lo tiene Ramírez,Repartidor,seguimiento,,,Un señor llamado Ramírez dice que el paquete lo ha conseguido él.,El paquete era para el edificio de al lado. Ramírez no lo suelta.,Ramírez se ha hecho una foto con el paquete. Lo necesito de vuelta.

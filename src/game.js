@@ -149,7 +149,7 @@ function final(f){
   const despido=f.clase==="despido",rango=D.rangos[st.rango];
   const datos=`${rango} · ${st.dia} ${st.dia===1?"día":"días"} · ${st.mensajes} mensajes`;
   const peor=st.peor&&st.peor.total<0?st.peor:null;
-  const el=add(`<div class="day"><h3>${despido?"Estás en la calle":f.id==="invisible"?"Fin de la partida":"Eres CEO"}</h3>
+  const el=add(`<div class="day"><h3>${despido?"Estás en la calle":ESCALONES[st.rango]?"Fin de la partida":"Eres CEO"}</h3>
     <div class="carta"><small>${despido?"Carta de despido":"Expediente"}</small><h4>${esc(f.titulo)}</h4><p>${esc(f.texto)}</p>
     ${peor?`<p>Tu peor frase, a ${esc(peor.quien)}: «${esc(peor.texto)}»</p>`:""}<small>${esc(datos)}</small></div>
     ${guardado?"":"<p>No se ha podido guardar este final en tu navegador.</p>"}
