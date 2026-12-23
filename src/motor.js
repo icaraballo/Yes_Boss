@@ -77,13 +77,16 @@ function siguiente(st){
   return mensaje(st,s,s.quien==="Cualquiera"?azar(jefes):s.quien,null);
 }
 
+// Cuatro respuestas al azar; las marcadas con «Siempre» no faltan nunca.
+const cuatro=rs=>baraja([...rs.filter(r=>r.siempre),...baraja(rs.filter(r=>!r.siempre))].slice(0,4));
+
 function mensaje(st,s,quien,dicho){
   st.usos[s.id]=(st.usos[s.id]||0)+1;
   if(!s.clase){st.ultimas.push(s.id);if(st.ultimas.length>8)st.ultimas.shift()}
   st.ultimoJefe=quien;
   const {luego,rol}=D.personajes[quien];
   return {tipo:"mensaje",quien,rol:luego&&st.recuerdos.includes(luego.si)?luego.rol:rol,texto:azar(s.variantes.filter(t=>t!==dicho)),
-    opciones:baraja(s.respuestas).slice(0,4).map(r=>repite(st,r)?{...valora(r,quien),m:-1,p:0,total:-1,reaccion:"😐",replica:st.duelo.reglas.repetida}:valora(r,quien)),
+    opciones:cuatro(s.respuestas).map(r=>repite(st,r)?{...valora(r,quien),m:-1,p:0,total:-1,reaccion:"😐",replica:st.duelo.reglas.repetida}:valora(r,quien)),
     segundos:st.duelo?st.duelo.reglas.segundos:0};
 }
 
@@ -119,9 +122,12 @@ function responde(st,msg,r){
 
 // Deja apuntado lo que vendrá después de esta respuesta.
 function apunta(st,msg,r){
+  if(!r.lleva)return;
+  // A veces depende de cómo trataste a esa persona.
+  const {id,dias}=r.lleva.si&&st.recuerdos.includes(r.lleva.si)?r.lleva.otra:r.lleva;
   // Una promesa hecha en un duelo solo se cobra una vez, aunque se repita el duelo.
-  if(st.duelo&&r.lleva&&(st.usos[r.lleva.id]||st.agenda.some(a=>a.id===r.lleva.id)))return;
-  if(r.lleva)st.agenda.push({id:r.lleva.id,quien:msg.quien,dia:st.dia+r.lleva.dias,tras:r.lleva.dias?Math.floor(Math.random()*5):0,seguido:!r.lleva.dias,dicho:r.replica});
+  if(st.duelo&&(st.usos[id]||st.agenda.some(a=>a.id===id)))return;
+  st.agenda.push({id,quien:msg.quien,dia:st.dia+dias,tras:dias?Math.floor(Math.random()*5):0,seguido:!dias,dicho:r.replica});
 }
 
 function mueve(st,delta,hechos){
@@ -135,8 +141,8 @@ function mueve(st,delta,hechos){
   const duelos=D.duelos.filter(d=>d.para===st.rango+1);
   if(!duelos.length)return asciende(st,hechos);
   const reglas=azar(duelos);
-  st.duelo={reglas,rondas:reglas.rondas,ronda:0,aciertos:0,barra:reglas.barra,dichas:[]};
-  hechos.push({tipo:"duelo",quien:reglas.jefe,texto:reglas.entrada,rondas:reglas.rondas.length,aciertos:reglas.aciertos,barra:reglas.barra});
+  st.duelo={reglas,rondas:reglas.rondas,ronda:0,aciertos:0,barra:reglas.barra,dichas:[],intento:1};
+  hechos.push({tipo:"duelo",quien:reglas.jefe,texto:reglas.entrada,rondas:reglas.rondas.length,aciertos:reglas.aciertos,barra:reglas.barra,reinicia:reglas.reinicia});
 }
 
 function respondeDuelo(st,r,hechos){
@@ -152,7 +158,10 @@ function respondeDuelo(st,r,hechos){
     const bien=!!r&&r.total>0;
     d.ronda++;if(bien)d.aciertos++;
     hechos.push({tipo:"ronda",bien,aciertos:d.aciertos,ronda:d.ronda,rondas:d.rondas.length});
-    if(d.ronda<d.rondas.length)return;
+    // Con don Fernando, un fallo es volver a empezar, y no hay intentos infinitos.
+    if(!bien&&d.reglas.reinicia){
+      if(d.intento<d.reglas.reinicia){d.intento++;d.ronda=d.aciertos=0;hechos.push({tipo:"reinicio",intento:d.intento,de:d.reglas.reinicia});return}
+    }else if(d.ronda<d.rondas.length)return;
     gana=d.aciertos>=d.reglas.aciertos;
   }
   st.duelo=null;

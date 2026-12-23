@@ -34,6 +34,7 @@ COLORES = {
     "Raquel": "#a83a5c", "Paco": "#76683a", "Técnico": "#5c6470",
     "Julián": "#356a8a", "Nuria": "#9a5f86", "Victoria": "#5a4fa0", "Candidato": "#3d7f6f",
     "Pilar": "#b03a3a", "Inma": "#4f6d4a", "Elena": "#4a4f6d", "Carmen": "#c07a2a", "Quique": "#8a8f99",
+    "Óscar": "#c25a2a", "Rubén": "#2a7fa8", "El de la máquina": "#6b4a35",
 }
 
 errores = []
@@ -41,7 +42,12 @@ errores = []
 
 def leer(nombre):
     with open(DATA / nombre, encoding="utf-8-sig", newline="") as f:
-        return [{k.strip(): (v or "").strip() for k, v in fila.items()} for fila in csv.DictReader(f)]
+        filas = list(csv.DictReader(f))
+    for fila in filas:
+        if None in fila:
+            sys.exit(f"{nombre}: a la fila «{', '.join(list(fila.values())[:2])}» le sobra una coma. "
+                     "Un texto con comas va entre comillas.")
+    return [{k.strip(): (v or "").strip() for k, v in fila.items()} for fila in filas]
 
 
 def num(v):
@@ -110,15 +116,20 @@ def main():
             errores.append(f"{donde}: tipo desconocido '{r['Tipo']}'")
         lleva = None
         if r["Lleva a"]:
-            m = re.fullmatch(r"(\w+)(?:@(\d+))?", r["Lleva a"])
-            if not m or situaciones.get(m[1], {}).get("clase") != "seguimiento":
+            # «G21@1», o «recuerdo?G30@1:G21@1»: la primera si lo recuerda y, si no, la segunda.
+            m = re.fullmatch(r"(?:(\w+)\?(\w+)(?:@(\d+))?:)?(\w+)(?:@(\d+))?", r["Lleva a"])
+            if not m or any(situaciones.get(i, {}).get("clase") != "seguimiento" for i in (m[2] or m[4], m[4])):
                 errores.append(f"{donde}: 'Lleva a' tiene que ser una situación de clase seguimiento")
             else:
-                lleva = {"id": m[1], "dias": int(m[2] or 0)}
+                lleva = {"id": m[4], "dias": int(m[5] or 0)}
+                if m[1]:
+                    lleva |= {"si": m[1], "otra": {"id": m[2], "dias": int(m[3] or 0)}}
+                    if m[1] not in recuerdos:
+                        errores.append(f"{donde}: ninguna respuesta recuerda '{m[1]}'")
         nueva = {
             "texto": r["Respuesta"], "tipo": r["Tipo"], "m": num(r["Mérito"]), "p": num(r["Peloteo"]),
             "reaccion": r["Reacción"], "replica": r["Réplica"], "lleva": lleva,
-            "recuerda": r["Recuerda"].split(), "aviso": r["Aviso"] == "sí", "quita": r["Aviso"] == "quita", "final": r["Final"], "jefes": {},
+            "recuerda": r["Recuerda"].split(), "aviso": r["Aviso"] == "sí", "quita": r["Aviso"] == "quita", "final": r["Final"], "siempre": r["Siempre"] == "sí", "jefes": {},
         }
         if (r["Situación"], r["Respuesta"]) in por_clave:
             errores.append(f"{donde}: respuesta repetida")
@@ -142,7 +153,7 @@ def main():
         if r["Jefe"] not in jefes:
             jefes.append(r["Jefe"])
 
-    destinos = {r["lleva"]["id"] for r in por_clave.values() if r["lleva"]}
+    destinos = {x["id"] for r in por_clave.values() if r["lleva"] for x in (r["lleva"], r["lleva"].get("otra", r["lleva"]))}
     for i, s in situaciones.items():
         if len(s["respuestas"]) < 4:
             errores.append(f"{i}: tiene menos de 4 respuestas")
@@ -164,7 +175,7 @@ def main():
         barra, cae = num(d["Barra"]), [num(n) for n in d["Cae"].split()]
         if bool(barra) != bool(cae) or (cae and len(cae) != len(rondas)):
             errores.append(f"duelos.csv, {d['Jefe']}: «Cae» necesita un número por ronda ({len(rondas)})")
-        duelos.append({"barra": barra, "cae": cae, "palabras": d["Palabras"].split(), "repetida": d["Repetida"],
+        duelos.append({"reinicia": int(d["Reinicia"] or 0), "barra": barra, "cae": cae, "palabras": d["Palabras"].split(), "repetida": d["Repetida"],
                        "jefe": d["Jefe"], "para": RANGOS.index(d["Para"]), "segundos": int(d["Segundos"] or 0),
                        "aciertos": int(d["Aciertos"]), "entrada": d["Entrada"], "victoria": d["Victoria"],
                        "derrota": d["Derrota"], "rondas": rondas})

@@ -124,6 +124,7 @@ async function cuenta(hechos){
     else if(h.tipo==="rellano")sys(RELLANO[h.falta]);
     else if(h.tipo==="ascenso")sys(`¡Ascenso! Ahora eres ${D.rangos[h.rango]}`,"up");
     else if(h.tipo==="ronda")sys(`${h.bien?"✔":"✘"} ${h.ronda} de ${h.rondas} · aciertos: ${h.aciertos}`,h.bien?"":"bad");
+    else if(h.tipo==="reinicio")sys(`↩️ Vuelta a empezar · intento ${h.intento} de ${h.de}`,"bad");
     else if(h.tipo==="barra"){
       pintaBarra(h.sube);await espera(700);pintaBarra(h.barra);
       sys(h.barra?`${h.ronda} de ${h.rondas} · ${h.barra<=3?"El entusiasmo está por los suelos":"El entusiasmo aguanta"}`:"Se ha acabado el entusiasmo",h.barra>3?"":"bad");
@@ -131,7 +132,7 @@ async function cuenta(hechos){
     else if(h.tipo==="quitaAviso")sys("RRHH rompe uno de tus avisos ✂️");
     else if(h.tipo==="duelo"){
       await espera(700);cabecera(h.quien);
-      sys(h.barra?`⚔️ Duelo por el ascenso contra ${h.quien}: que la barra de entusiasmo aguante ${h.rondas} mensajes. Baja sola, y cada vez más`:`⚔️ Duelo por el ascenso contra ${h.quien}: ${h.aciertos} aciertos de ${h.rondas}${st.duelo.reglas.segundos?`, con ${st.duelo.reglas.segundos} segundos por respuesta`:""}`,"up");
+      sys(h.barra?`⚔️ Duelo por el ascenso contra ${h.quien}: que la barra de entusiasmo aguante ${h.rondas} mensajes. Baja sola, y cada vez más`:h.reinicia?`⚔️ Duelo por el ascenso contra ${h.quien}: ${h.rondas} respuestas seguidas sin un fallo. Tienes ${h.reinicia} intentos`:`⚔️ Duelo por el ascenso contra ${h.quien}: ${h.aciertos} aciertos de ${h.rondas}${st.duelo.reglas.segundos?`, con ${st.duelo.reglas.segundos} segundos por respuesta`:""}`,"up");
       if(h.barra)pintaBarra(h.barra);
       await escribe(h.quien,h.texto,900);await espera(h.barra?2500:1500);
     }
