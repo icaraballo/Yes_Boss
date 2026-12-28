@@ -25,6 +25,9 @@ const SE_PASA=.35;                       // probabilidad de que cada persona «d
 // De cada grupo, en cada partida toca una cosa. Samuel se hace rico una de cada nueve veces.
 const SORTEO=[["toca_dani","toca_raquel"],["toca_julian","toca_tarta"],["toca_pilar","toca_nomina"],
   ["victor_persona","victor_planta"],[...Array(8).fill("samuel_pierde"),"samuel_rico"],["toca_rosa","sin_rosa"],["toca_boti","toca_boti","toca_leche"]];
+// Lo que sale en todas las partidas al llegar a un cargo (2, Senior; 3, Responsable): de aquí sale la memoria.
+// Cada una, tantos días después y tras tantos mensajes.
+const SEGURAS={2:[{id:"SE3",dias:0,tras:3}],3:[{id:"RC1",dias:0,tras:2},{id:"AS1",dias:1,tras:2}]};
 const SE_CUENTAN=2;                       // cuántas cosas de las que hiciste salen al acabar
 const DIA_INVISIBLE=20;                   // si al acabar este día no eres CEO, final «invisible»
 const SEMANA=["lunes","martes","miércoles","jueves","viernes"];
@@ -119,7 +122,7 @@ function cumple(st,s){
 }
 
 // Puede salir sin que nada la haya traído: ni es parte de una historia ni está ya apuntada.
-const suelta=(st,s)=>(!s.clase||s.clase==="detalle"&&!st.agenda.some(a=>a.id===s.id))&&cumple(st,s);
+const suelta=(st,s)=>(!s.clase||s.clase==="detalle")&&!st.agenda.some(a=>a.id===s.id)&&cumple(st,s);
 
 // Primero lo que menos ha salido, y repartiendo entre quienes escriben para que nadie acapare.
 function sortea(st){
@@ -146,6 +149,8 @@ function siguiente(st){
     const s=D.situaciones[alterna&&st.recuerdos.includes(alterna.si)&&alterna.rondas[ronda]||rondas[ronda]];
     return mensaje(st,s,st.duelo.reglas.jefe,null);
   }
+  // Lo seguro deja de tocar si ya no cuadra (Dani se ha ido a otra empresa).
+  st.agenda=st.agenda.filter(a=>!a.segura||cumple(st,D.situaciones[a.id]));
   const toca=st.agenda.findIndex(a=>a.dia<st.dia||(a.dia===st.dia&&st.hoy>=a.tras));
   // Quien te examina se hace ver: un mensaje suyo pasa por delante de las historias que pueden esperar.
   if(st.tratados<ANTES&&st.sinVer>=CADA&&st.ultimoJefe!==st.examina&&st.hoy<POR_DIA&&!(toca>=0&&st.agenda[toca].seguido)){
@@ -304,6 +309,7 @@ function asciende(st,hechos){
     st.agenda=[{id:s.id,dia:st.dia,tras:0,seguido:true}];
     return;
   }
+  for(const {id,dias,tras} of SEGURAS[st.rango]||[])st.agenda.push({id,dia:st.dia+dias,tras:dias?tras:st.hoy+tras,segura:true});
   quitaAviso(st,hechos);
   examinador(st);
   if(st.examina)hechos.push({tipo:"examinador",quien:st.examina});
