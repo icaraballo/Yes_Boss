@@ -3,15 +3,20 @@
 const Motor=(()=>{
 const D=typeof DATOS!=="undefined"?DATOS:require("./data.js");
 
-const ESCALONES=[5,6,10,12,14,0];         // por rango; CEO no tiene
+const ESCALONES=[7,8,13,16,18,0];         // por rango; CEO no tiene
 // Mérito y peloteo que hacen falta para ascender desde cada rango. CEO no asciende: repite el último.
-const PARA_SUBIR=[[8,6],[16,14],[30,26],[46,40],[64,56]];
+const PARA_SUBIR=[[7,5],[13,11],[24,20],[37,31],[52,44]];
 const NECESITA=r=>{const [m,p]=PARA_SUBIR[Math.min(r,PARA_SUBIR.length-1)];return {m,p}};
 // Una respuesta tan mala como esto cuesta un aviso. Cuanto más arriba, menos se perdona.
 const PACIENCIA=[4,3,2.5,2,2];
 const POR_DIA=8;                          // mensajes por día
 const MAX_AVISOS=3;
 const TOPE_BARRA=10;                      // lo máximo que cabe en la barra de un duelo
+// Quien te examina te escribe unas veces antes del duelo, y cómo le contestes lo pone más fácil o más difícil.
+const ANTES=3;                            // mensajes suyos que se buscan antes del duelo
+const CADA=2;                             // mientras falten, escribe tras tantos mensajes de otros
+const TRATO={min:2,bien:2,mal:-1};        // mensajes para que cuente, y saldo para caerle bien o mal
+const RESPIRO=6;                          // mensajes sin duelo después de perder uno
 const VUELVE=.3;                          // probabilidad de que salga algo que depende de lo que contestaste
 const DEL_CARGO=.4;                     // probabilidad de que salga algo sin estrenar de lo más alto a lo que has llegado
 const PESO_GRUPO=6;                       // cuántas papeletas tiene el chat de grupo en el sorteo
@@ -86,7 +91,23 @@ function nuevaPartida(caso){
   const detalles=baraja(Object.values(D.situaciones).filter(s=>s.clase==="detalle"));
   detalles.slice(0,2).forEach((s,i)=>st.agenda.push({id:s.id,dia:1+i,tras:6-3*i}));
   empiezaCaso(st,caso);
+  examinador(st);
   return st;
+}
+
+// Quién decide el próximo ascenso. El trato con él empieza de cero.
+function examinador(st){
+  const d=D.duelos.filter(d=>d.para===st.rango+1);
+  st.examina=d.length?azar(d).jefe:null;st.trato=st.tratados=st.sinVer=st.espera=0;
+}
+const nivelTrato=st=>st.tratados<TRATO.min?0:st.trato>=TRATO.bien?1:st.trato<=TRATO.mal?-1:0;
+// Las reglas del duelo según le caigas: un acierto, un intento o dos puntos de barra, a favor o en contra.
+function reglasDe(jefe,nivel){
+  const r=D.duelos.find(d=>d.jefe===jefe);
+  if(!r||!nivel)return r;
+  if(r.barra)return {...r,barra:r.barra+2*nivel};
+  if(r.reinicia)return {...r,reinicia:r.reinicia+nivel};
+  return {...r,aciertos:r.aciertos-nivel};
 }
 
 function cumple(st,s){
@@ -96,9 +117,12 @@ function cumple(st,s){
     SEMANA.includes(c)?c===diaSemana(st):c[0]==="!"?!st.recuerdos.includes(c.slice(1)):st.recuerdos.includes(c));
 }
 
+// Puede salir sin que nada la haya traído: ni es parte de una historia ni está ya apuntada.
+const suelta=(st,s)=>(!s.clase||s.clase==="detalle"&&!st.agenda.some(a=>a.id===s.id))&&cumple(st,s);
+
 // Primero lo que menos ha salido, y repartiendo entre quienes escriben para que nadie acapare.
 function sortea(st){
-  const posibles=Object.values(D.situaciones).filter(s=>(!s.clase||s.clase==="detalle"&&!st.agenda.some(a=>a.id===s.id))&&cumple(st,s)&&!st.ultimas.includes(s.id));
+  const posibles=Object.values(D.situaciones).filter(s=>suelta(st,s)&&!st.ultimas.includes(s.id));
   const delPasado=posibles.filter(s=>s.unaVez&&s.si.some(c=>st.recuerdos.includes(c)));
   if(delPasado.length&&Math.random()<VUELVE)return azar(delPasado);
   const usos=s=>st.usos[s.id]||0;
@@ -122,6 +146,11 @@ function siguiente(st){
     return mensaje(st,s,st.duelo.reglas.jefe,null);
   }
   const toca=st.agenda.findIndex(a=>a.dia<st.dia||(a.dia===st.dia&&st.hoy>=a.tras));
+  // Quien te examina se hace ver: un mensaje suyo pasa por delante de las historias que pueden esperar.
+  if(st.tratados<ANTES&&st.sinVer>=CADA&&st.ultimoJefe!==st.examina&&st.hoy<POR_DIA&&!(toca>=0&&st.agenda[toca].seguido)){
+    const suyas=Object.values(D.situaciones).filter(s=>s.quien===st.examina&&suelta(st,s)&&!st.usos[s.id]);
+    if(suyas.length)return mensaje(st,azar(suyas),st.examina,null);
+  }
   // Lo que sigue a la respuesta anterior va antes que el fin del día.
   if(st.hoy>=POR_DIA&&!(toca>=0&&st.agenda[toca].seguido))return finDelDia(st);
   if(toca>=0){const [a]=st.agenda.splice(toca,1);const s=D.situaciones[a.id];return mensaje(st,s,s.quien==="Cualquiera"?a.quien:s.quien,a.dicho)}
@@ -187,6 +216,10 @@ function responde(st,msg,r){
   if(st.duelo){if(r){recuerda(st,r.recuerda);apunta(st,msg,r);const p=palabra(st,r);if(p)st.duelo.dichas.push(p)}respondeDuelo(st,r,hechos);return hechos}
   st.m+=r.m;st.p+=r.p;st.hoyM+=r.m;st.hoyP+=r.p;st.mensajes++;st.hoy++;
   st.tipos[r.tipo]=(st.tipos[r.tipo]||0)+1;
+  if(msg.quien===st.examina){
+    const top=Math.max(...msg.opciones.map(o=>o.total));
+    st.tratados++;st.sinVer=0;st.trato+=r.total>0&&r.total>=top-.5?1:r.total<=0?-1:0;
+  }else st.sinVer++;
   if(!st.peor||r.total<st.peor.total)st.peor={total:r.total,texto:r.texto,quien:deQuien(msg.quien)};
   recuerda(st,r.recuerda);
   anotaCaso(st,msg,r,hechos);
@@ -219,15 +252,17 @@ function mueve(st,delta,hechos){
   const alto=ESCALONES[st.rango];
   if(delta<0&&st.escalon>0){st.escalon--;hechos.push({tipo:"baja"})}
   if(delta<=0)return;
+  const llega=st.escalon<alto;
   st.escalon=Math.min(alto,st.escalon+delta);
   if(st.escalon<alto)return;
   const {m,p}=NECESITA(st.rango),faltaM=st.m<m,faltaP=st.p<p;
-  if(faltaM||faltaP){hechos.push({tipo:"rellano",falta:faltaM&&faltaP?"todo":faltaM?"merito":"peloteo"});return}
-  const duelos=D.duelos.filter(d=>d.para===st.rango+1);
-  if(!duelos.length)return asciende(st,hechos);
-  const reglas=azar(duelos);
-  st.duelo={reglas,rondas:reglas.rondas,ronda:0,aciertos:0,barra:reglas.barra,dichas:[],intento:1};
-  hechos.push({tipo:"duelo",quien:reglas.jefe,texto:reglas.entrada,rondas:reglas.rondas.length,aciertos:reglas.aciertos,barra:reglas.barra,reinicia:reglas.reinicia});
+  // Lo que falta se dice al llegar al rellano, no en cada mensaje.
+  if(faltaM||faltaP){if(llega)hechos.push({tipo:"rellano",falta:faltaM&&faltaP?"todo":faltaM?"merito":"peloteo"});return}
+  if(!st.examina)return asciende(st,hechos);
+  if(st.mensajes<st.espera)return;
+  const nivel=nivelTrato(st),reglas=reglasDe(st.examina,nivel);
+  st.duelo={reglas,nivel,rondas:reglas.rondas,ronda:0,aciertos:0,barra:reglas.barra,dichas:[],intento:1};
+  hechos.push({tipo:"duelo",quien:reglas.jefe,previa:(nivel>0?reglas.bien:nivel<0?reglas.mal:"")||"",texto:reglas.entrada,rondas:reglas.rondas.length,aciertos:reglas.aciertos,barra:reglas.barra,reinicia:reglas.reinicia});
 }
 
 function respondeDuelo(st,r,hechos){
@@ -253,7 +288,9 @@ function respondeDuelo(st,r,hechos){
   hechos.push({tipo:"finDuelo",gana,quien:d.reglas.jefe,texto:gana?d.reglas.victoria:d.reglas.derrota});
   if(gana)return asciende(st,hechos);
   st.escalon-=2;
+  st.espera=st.mensajes+RESPIRO;
   aviso(st,d.reglas.jefe,"duelo",hechos);
+  if(!st.fin)hechos.push({tipo:"respiro",quien:d.reglas.jefe});
 }
 
 function asciende(st,hechos){
@@ -266,6 +303,8 @@ function asciende(st,hechos){
     return;
   }
   quitaAviso(st,hechos);
+  examinador(st);
+  if(st.examina)hechos.push({tipo:"examinador",quien:st.examina});
 }
 
 function quitaAviso(st,hechos){if(st.avisos>0){st.avisos--;hechos.push({tipo:"quitaAviso",avisos:st.avisos})}}
@@ -317,13 +356,15 @@ function restaura(g){
   const hay=id=>!!D.situaciones[id];
   let duelo=null;
   if(g.duelo){
-    const reglas=D.duelos.find(d=>d.jefe===g.duelo.reglas);
+    const reglas=reglasDe(g.duelo.reglas,g.duelo.nivel);
     if(!reglas||!reglas.rondas.every(hay))return null;
     duelo={...g.duelo,reglas,rondas:reglas.rondas};
   }
-  return {...g,duelo,agenda:g.agenda.filter(a=>hay(a.id)),caso:limpiaCaso(g.caso)||nuevoCaso(null)};
+  const st={...g,duelo,agenda:g.agenda.filter(a=>hay(a.id)),caso:limpiaCaso(g.caso)||nuevoCaso(null)};
+  if(st.examina===undefined)examinador(st);   // partida guardada con la 0.11
+  return st;
 }
 
-return {D,ESCALONES,NECESITA,MAX_AVISOS,TOPE_BARRA,PISTAS,contrae,temaPista,nuevaPartida,siguiente,responde,diaSemana,limpiaCaso,congela,restaura};
+return {D,ESCALONES,NECESITA,MAX_AVISOS,TOPE_BARRA,PISTAS,contrae,temaPista,nivelTrato,nuevaPartida,siguiente,responde,diaSemana,limpiaCaso,congela,restaura};
 })();
 if(typeof module!=="undefined")module.exports=Motor;

@@ -118,6 +118,7 @@ async function escribeGrupo(t,ms){
 function pinta(){
   const alto=ESCALONES[st.rango],nombre=D.rangos[st.rango];
   $("rank").textContent=nombre;$("hrank").textContent=nombre;
+  $("examina").textContent=st.examina?`Tu próximo ascenso lo decide ${st.examina}`+(dev?` · trato ${st.trato} en ${st.tratados}`:""):"";
   let h="";
   if(!alto)h=`<div class="st done" style="height:100%"><div class="me"></div></div>`;
   else for(let i=0;i<=alto;i++){const cls=i===0||i<=st.escalon?"done":(i===alto?"land":"");h+=`<div class="st ${cls}" style="height:${8+92*i/alto}%">${i===st.escalon?'<div class="me"></div>':""}</div>`}
@@ -209,11 +210,14 @@ const RELLANO={
   merito:"Caes bien arriba… pero faltan resultados para ascender.",
   peloteo:"Trabajas mucho, pero nadie se fija en ti. Te falta hacerte ver.",
 };
+const anunciaExaminador=q=>sys(`📋 Tu próximo ascenso lo decide ${q}`);
 async function cuenta(hechos){
   for(const h of hechos){
     if(h.tipo==="baja")sys("Bajas un escalón","bad");
     else if(h.tipo==="rellano")sys(RELLANO[h.falta]);
     else if(h.tipo==="ascenso")sys(`¡Ascenso! Ahora eres ${D.rangos[h.rango]}`,"up");
+    else if(h.tipo==="examinador")anunciaExaminador(h.quien);
+    else if(h.tipo==="respiro")sys(`⏳ ${h.quien} no volverá a examinarte hasta dentro de unos mensajes`);
     else if(h.tipo==="ronda")sys(`${h.bien?"✔":"✘"} ${h.ronda} de ${h.rondas} · aciertos: ${h.aciertos}`,h.bien?"":"bad");
     else if(h.tipo==="reinicio")sys(`↩️ Vuelta a empezar · intento ${h.intento} de ${h.de}`,"bad");
     else if(h.tipo==="barra"){
@@ -228,6 +232,7 @@ async function cuenta(hechos){
       await espera(700);cabecera(h.quien);
       sys(h.barra?`⚔️ Duelo por el ascenso contra ${h.quien}: que la barra de entusiasmo aguante ${h.rondas} mensajes. Baja sola, y cada vez más`:h.reinicia?`⚔️ Duelo por el ascenso contra ${h.quien}: ${h.rondas} respuestas seguidas sin un fallo. Tienes ${h.reinicia} intentos`:`⚔️ Duelo por el ascenso contra ${h.quien}: ${h.aciertos} aciertos de ${h.rondas}${st.duelo.reglas.segundos?`, con ${st.duelo.reglas.segundos} segundos por respuesta`:""}`,"up");
       if(h.barra)pintaBarra(h.barra);
+      if(h.previa){await escribe(h.quien,h.previa,900);await espera(900)}
       await escribe(h.quien,h.texto,900);await espera(h.barra?2500:1500);
     }
     else if(h.tipo==="finDuelo"){await espera(400);await escribe(h.quien,h.texto,800);pintaBarra(null)}
@@ -278,6 +283,7 @@ function empieza(){
   diario=[];cab=null;
   $("typing").textContent="";$("reloj").hidden=true;pintaBarra(null);
   sys("Día 1 · lunes · Te acabas de incorporar como becario");
+  anunciaExaminador(st.examina);
   pinta();pintaFinales();guardaCaso();turno();
 }
 

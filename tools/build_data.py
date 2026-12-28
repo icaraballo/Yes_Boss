@@ -225,7 +225,7 @@ def main():
         duelos.append({"alterna": alterna, "reinicia": int(d["Reinicia"] or 0), "barra": barra, "cae": cae, "palabras": d["Palabras"].split(), "repetida": d["Repetida"],
                        "jefe": d["Jefe"], "para": RANGOS.index(d["Para"]), "segundos": int(d["Segundos"] or 0),
                        "aciertos": int(d["Aciertos"]), "entrada": d["Entrada"], "victoria": d["Victoria"],
-                       "derrota": d["Derrota"], "rondas": rondas})
+                       "derrota": d["Derrota"], "bien": d.get("Bien", ""), "mal": d.get("Mal", ""), "rondas": rondas})
 
     finales = {f["ID"]: {"clase": f["Clase"], "jefe": f["Jefe"], "titulo": f["Título"], "texto": f["Texto"]}
                for f in leer("finales.csv")}
