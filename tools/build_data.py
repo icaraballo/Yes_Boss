@@ -179,8 +179,19 @@ def main():
         m, p = puntos_segun_animo(base["m"], base["p"], animo, personajes[r["Jefe"]])
         base["jefes"][r["Jefe"]] = {"m": m, "p": p, "reaccion": REACCION[animo],
                                     "replica": r["Réplica"], "aviso": animo == -3}
+        if r["Dice"]:
+            base["jefes"][r["Jefe"]]["texto"] = r["Dice"]  # con él, la respuesta se dice de otra manera
         if r["Jefe"] not in jefes:
             jefes.append(r["Jefe"])
+
+    # Quien no habla como los demás en las situaciones de «Cualquiera» (don Fernando, de usted).
+    for v in leer("versiones.csv"):
+        s = situaciones.get(v["Situación"])
+        textos = [v[f"Variante {n}"] for n in (1, 2, 3)]
+        if not s or s["quien"] != "Cualquiera" or v["Jefe"] not in jefes or not all(textos):
+            errores.append(f"versiones.csv, {v['Situación']} · {v['Jefe']}: no casa con una situación de «Cualquiera» o faltan variantes")
+            continue
+        s.setdefault("versiones", {})[v["Jefe"]] = textos
 
     destinos = {x["id"] for r in por_clave.values() if r["lleva"] for x in (r["lleva"], r["lleva"].get("otra", r["lleva"]))}
     for i, s in situaciones.items():

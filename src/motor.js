@@ -185,7 +185,7 @@ function mensaje(st,s,quien,dicho){
   if(D.sospechosos.some(x=>x.nombre===quien)&&!st.caso.conocidos.includes(quien))st.caso.conocidos.push(quien);
   const {luego,rol,alias,grupo}=D.personajes[quien];
   const rs=s.clase==="acusa"?acusados(st,s.respuestas):cuatro(st,s.respuestas);
-  const msg={tipo:"mensaje",id:s.id,clase:s.clase,quien,grupo,nombre:alias&&!st.recuerdos.includes(alias.si)?alias.nombre:quien,rol:luego&&st.recuerdos.includes(luego.si)?luego.rol:rol,texto:cita(st,azar(s.variantes.filter(t=>t!==dicho))),
+  const msg={tipo:"mensaje",id:s.id,clase:s.clase,quien,grupo,nombre:alias&&!st.recuerdos.includes(alias.si)?alias.nombre:quien,rol:luego&&st.recuerdos.includes(luego.si)?luego.rol:rol,texto:cita(st,azar((s.versiones?.[quien]||s.variantes).filter(t=>t!==dicho))),
     opciones:rs.map(r=>repite(st,r)?{...valora(r,quien),m:-1,p:0,total:-1,reaccion:"😐",replica:st.duelo.reglas.repetida}:valora(r,quien)),
     segundos:st.duelo?st.duelo.reglas.segundos:0};
   if(st.recuerdos.includes("boti_activo")&&!st.boti&&!s.clase&&quien!=="Boti"&&Math.random()<.5)contestaBoti(st,msg);
@@ -212,7 +212,7 @@ function valora(r,quien){
   // Ante RR. HH. o delante de todo el grupo, ser borde cuesta el doble.
   if((quien==="Marta"||per.grupo)&&r.tipo==="Borde"){if(m<0)m*=2;if(p<0)p*=2}
   const reaccion=per.reacciona||!v.reaccion||v.reaccion==="—"?v.reaccion:"Visto";
-  return {texto:r.texto,tipo:r.tipo,m,p,total:m+p,energia:v.p,reaccion,replica:v.replica==="—"?"":v.replica,
+  return {texto:v.texto,tipo:r.tipo,m,p,total:m+p,energia:v.p,reaccion,replica:v.replica==="—"?"":v.replica,
     lleva:r.lleva,recuerda:r.recuerda,aviso:v.aviso,quita:r.quita,final:r.final};
 }
 
