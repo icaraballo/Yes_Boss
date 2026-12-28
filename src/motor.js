@@ -10,6 +10,8 @@ const NECESITA=r=>{const [m,p]=PARA_SUBIR[Math.min(r,PARA_SUBIR.length-1)];retur
 // Una respuesta tan mala como esto cuesta un aviso. Cuanto más arriba, menos se perdona.
 const PACIENCIA=[4,3,2.5,2,2];
 const POR_DIA=8;                          // mensajes por día
+const REDONDO=[6,8,9,9,10];                // por rango: mérito y peloteo de un día para «Lo tiene todo controlado»
+const BUEN_DIA=6;                         // con esto de mérito y de peloteo, el día quita un aviso, sea cual sea el cargo
 const MAX_AVISOS=3;
 const TOPE_BARRA=10;                      // lo máximo que cabe en la barra de un duelo
 // Quien te examina te escribe unas veces antes del duelo, y cómo le contestes lo pone más fácil o más difícil.
@@ -219,18 +221,20 @@ function valora(r,quien){
 // Aplica la respuesta (null si se ha acabado el tiempo en un duelo) y devuelve lo que ocurre.
 function responde(st,msg,r){
   const hechos=[];
-  if(st.duelo){if(r){recuerda(st,r.recuerda);apunta(st,msg,r);const p=palabra(st,r);if(p)st.duelo.dichas.push(p)}respondeDuelo(st,r,hechos);return hechos}
+  if(st.duelo){if(r){recuerda(st,r.recuerda);apunta(st,msg,r);const p=palabra(st,r);if(p)st.duelo.dichas.push(p);st.enDuelos=(st.enDuelos||0)+1}respondeDuelo(st,msg,r,hechos);return hechos}
   st.m+=r.m;st.p+=r.p;st.hoyM+=r.m;st.hoyP+=r.p;st.mensajes++;st.hoy++;
   st.tipos[r.tipo]=(st.tipos[r.tipo]||0)+1;
   if(msg.quien===st.examina){
     const top=Math.max(...msg.opciones.map(o=>o.total));
     st.tratados++;st.sinVer=0;st.trato+=r.total>0&&r.total>=top-.5?1:r.total<=0?-1:0;
   }else st.sinVer++;
-  if(!st.peor||r.total<st.peor.total)st.peor={total:r.total,texto:r.texto,quien:deQuien(msg.quien)};
+  // Lo que va entre paréntesis se hace, no se dice. Y lo de Boti no lo has dicho tú.
+  const dicho=r.texto[0]!=="("&&!msg.boti;
+  if(dicho&&(!st.peor||r.total<st.peor.total))st.peor=frase(msg,r);
   recuerda(st,r.recuerda);
   anotaCaso(st,msg,r,hechos);
-  // Lo que se dice se queda dicho. Lo que va entre paréntesis se hace, no se dice.
-  if((r.tipo==="Borde"||r.tipo==="Pelota")&&r.texto[0]!=="("&&msg.quien!=="Irene"){
+  // Lo que se dice se queda dicho.
+  if((r.tipo==="Borde"||r.tipo==="Pelota")&&dicho&&msg.quien!=="Irene"){
     st.dichos.push({tipo:r.tipo,texto:r.texto,a:deQuien(msg.nombre||msg.quien),dia:st.dia});
     recuerda(st,["fue_"+r.tipo.toLowerCase()]);
   }
@@ -241,6 +245,8 @@ function responde(st,msg,r){
   mueve(st,r.total>=3?2:r.total>0?1:r.total<0?-1:0,hechos);
   return hechos;
 }
+
+const frase=(msg,r)=>({total:r.total,texto:r.texto,quien:deQuien(msg.nombre||msg.quien)});
 
 function recuerda(st,que){for(const f of que)if(!st.recuerdos.includes(f))st.recuerdos.push(f)}
 
@@ -271,8 +277,11 @@ function mueve(st,delta,hechos){
   hechos.push({tipo:"duelo",quien:reglas.jefe,previa:(nivel>0?reglas.bien:nivel<0?reglas.mal:"")||"",texto:reglas.entrada,rondas:reglas.rondas.length,aciertos:reglas.aciertos,barra:reglas.barra,reinicia:reglas.reinicia});
 }
 
-function respondeDuelo(st,r,hechos){
+function respondeDuelo(st,msg,r,hechos){
   const d=st.duelo;let gana;
+  // La peor respuesta del duelo se guarda por si es la que te echa.
+  const falla=r&&(d.reglas.barra?r.energia<0:r.total<=0),mide=x=>d.reglas.barra?x.energia:x.total;
+  if(falla&&(!d.peor||mide(r)<d.peor.mide))d.peor={...frase(msg,r),mide:mide(r),duelo:true};
   if(d.reglas.barra){
     // Tu respuesta sube o baja la barra y luego cae sola. Si se vacía, se acabó.
     const sube=Math.max(0,Math.min(TOPE_BARRA,d.barra+(r?r.energia:0)));
@@ -296,6 +305,7 @@ function respondeDuelo(st,r,hechos){
   st.escalon-=2;
   st.espera=st.mensajes+RESPIRO;
   aviso(st,d.reglas.jefe,"duelo",hechos);
+  if(st.fin&&d.peor)st.peor=d.peor;
   if(!st.fin)hechos.push({tipo:"respiro",quien:d.reglas.jefe});
 }
 
@@ -344,16 +354,17 @@ function acaba(st,id,hechos){
 function finDelDia(st){
   const m=st.hoyM,p=st.hoyP,hechos=[];let etiqueta;
   if(m<0&&p<0)etiqueta="Bajo sospecha";
-  else if(m>=6&&p>=6)etiqueta="Lo tiene todo controlado";
+  else if(Math.min(m,p)>=REDONDO[st.rango])etiqueta="Lo tiene todo controlado";
+  else if(m+p<=0)etiqueta="Uno más de la oficina";
   else if(p>Math.max(1,m)*2)etiqueta="El que siempre dice que sí";
   else if(m>Math.max(1,p)*2)etiqueta="El currante invisible";
-  else if(m<=0&&p<=0)etiqueta="Uno más de la oficina";
   else etiqueta="Va haciéndose un hueco";
   const res={tipo:"dia",dia:st.dia,semana:diaSemana(st),etiqueta,m,p,hechos};
   if(etiqueta==="Bajo sospecha")aviso(st,null,"dia",hechos);
-  if(etiqueta==="Lo tiene todo controlado")quitaAviso(st,hechos);
+  if(Math.min(m,p)>=BUEN_DIA)quitaAviso(st,hechos);
   if(!st.fin&&st.dia>=DIA_INVISIBLE)acaba(st,"invisible",hechos);
-  st.dia++;st.hoy=0;st.hoyM=0;st.hoyP=0;
+  if(!st.fin)st.dia++;   // si se acaba hoy, no hay día siguiente
+  st.hoy=0;st.hoyM=0;st.hoyP=0;
   return res;
 }
 

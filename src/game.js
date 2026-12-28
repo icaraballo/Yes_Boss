@@ -280,8 +280,8 @@ async function dia(d){
 function final(f){
   const guardado=guardaFinal(f.id);
   const despido=f.clase==="despido",rango=D.rangos[st.rango];
-  const datos=`${rango} · ${st.dia} ${st.dia===1?"día":"días"} · ${st.mensajes} mensajes`;
-  const peor=st.peor&&st.peor.total<0?st.peor:null;
+  const datos=`${rango} · ${st.dia} ${st.dia===1?"día":"días"} · ${st.mensajes+(st.enDuelos||0)} mensajes`;
+  const peor=st.peor&&(st.peor.total<0||st.peor.duelo)?st.peor:null;
   const el=add(`<div class="day"><h3>${despido?"Estás en la calle":ESCALONES[st.rango]?"Fin de la partida":"Eres CEO"}</h3>
     <div class="carta"><small>${despido?"Carta de despido":"Expediente"}</small><h4>${esc(f.titulo)}</h4><p>${esc(f.texto)}</p>
     ${peor?`<p>Tu peor frase, ${esc(Motor.contrae("a "+peor.quien))}: «${esc(peor.texto)}»</p>`:""}${f.cuentan?.length?`<small>Lo que se cuenta de ti</small>${f.cuentan.map(c=>`<p>${esc(c)}</p>`).join("")}`:""}<small>${esc(datos)}</small></div>
