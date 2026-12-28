@@ -61,11 +61,17 @@ function pintaCaso(guardado=true){
 
 // ---------- La partida a medias (también en este navegador) ----------
 const CLAVE_PARTIDA="yesboss_partida";
+// Cuántas veces ha salido cada cosa, contando las partidas anteriores: sale primero lo que no has visto.
+const CLAVE_VISTAS="yesboss_vistas";
+function leeVistas(){try{const v=JSON.parse(localStorage.getItem(CLAVE_VISTAS));return v&&typeof v==="object"&&!Array.isArray(v)?v:{}}catch{return {}}}
 let diario=[],cab=null,sinGuardar=false; // el chat y su cabecera, para volver a pintarlos al recargar
 const apunta=(...e)=>{diario.push(e);if(diario.length>60)diario.shift()};
 // «pendiente» es lo que hay en pantalla a medio hacer: un mensaje, tu respuesta o el fin del día.
 function guardaPartida(pendiente){
-  try{localStorage.setItem(CLAVE_PARTIDA,JSON.stringify({st:Motor.congela(st),pendiente,diario,cab}))}
+  try{
+    localStorage.setItem(CLAVE_PARTIDA,JSON.stringify({st:Motor.congela(st),pendiente,diario,cab}));
+    localStorage.setItem(CLAVE_VISTAS,JSON.stringify(st.vistas));
+  }
   catch{if(!sinGuardar){sinGuardar=true;sys("No se puede guardar en tu navegador: si recargas, se pierde la partida","bad")}}
 }
 function recupera(){
@@ -299,7 +305,7 @@ function final(f){
 }
 
 function empieza(){
-  st=Motor.nuevaPartida(st?st.caso:leeCaso());
+  st=Motor.nuevaPartida(st?st.caso:leeCaso(),st?st.vistas:leeVistas());
   for(const id of ["feed","opts"])$(id).innerHTML="";
   diario=[];cab=null;
   $("typing").textContent="";$("reloj").hidden=true;pintaBarra(null);despacio();

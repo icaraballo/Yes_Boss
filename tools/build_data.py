@@ -22,7 +22,8 @@ CLASES = {"", "detalle", "inicio", "seguimiento", "duelo", "alterna", "epilogo",
 # Lo que recuerda el motor por su cuenta: las historias que toca sortear (SORTEO) y el rango alcanzado.
 DEL_MOTOR = {"toca_dani", "toca_raquel", "toca_julian", "toca_tarta", "toca_pilar", "toca_nomina",
              "victor_persona", "victor_planta", "samuel_pierde", "samuel_rico", "toca_rosa", "sin_rosa",
-             "fue_borde", "fue_pelota", "toca_boti", "toca_leche"} | {f"soy_{r.lower()}" for r in RANGOS[1:]}
+             "fue_borde", "fue_pelota", "toca_boti", "toca_leche",
+             "silla_marta", "silla_papeles", "silla_ideas"} | {f"soy_{r.lower()}" for r in RANGOS[1:]}
 DIAS = {"lunes", "martes", "miércoles", "jueves", "viernes"}
 
 # Reacción que se ve según el ánimo del jefe (columna «Ánimo» de por_jefe.csv).
