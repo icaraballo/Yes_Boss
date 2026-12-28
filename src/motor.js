@@ -32,7 +32,7 @@ const SORTEO=[["toca_dani","toca_raquel"],["toca_julian","toca_tarta"],["toca_pi
   ["silla_marta","silla_papeles","silla_ideas"]];   // cómo empieza lo de la silla
 // Lo que sale en todas las partidas al llegar a un cargo (2, Senior; 3, Responsable): de aquí sale la memoria.
 // Cada una, tantos días después y tras tantos mensajes.
-const SEGURAS={2:[{id:"SE3",dias:0,tras:3}],3:[{id:"RC1",dias:0,tras:2},{id:"AS1",dias:1,tras:2}]};
+const SEGURAS={2:[{id:"SE3",dias:0,tras:3}],3:[{id:"RC1",dias:0,tras:2},{id:"AS1",dias:1,tras:2},{id:"AS9",dias:1,tras:2}]};
 const SE_CUENTAN=2;                       // cuántas cosas de las que hiciste salen al acabar
 const DIA_INVISIBLE=20;                   // si al acabar este día no eres CEO, final «invisible»
 const SEMANA=["lunes","martes","miércoles","jueves","viernes"];
@@ -66,6 +66,8 @@ function empiezaCaso(st,caso){
   st.caso=limpiaCaso(caso)||nuevoCaso(null);
   const {pistas}=D.sospechosos.find(s=>s.id===st.caso.culpable);
   st.recuerdos.push("es_"+st.caso.culpable,...pistas.map(p=>"caso_"+p));
+  // Si el culpable es Dani, en esta partida no toca la historia en la que puede irse a otra empresa.
+  if(st.caso.culpable==="dani")st.recuerdos=st.recuerdos.map(r=>r==="toca_dani"?"toca_raquel":r);
   if(st.caso.pistas.length>=PISTAS)return convoca(st,2);
   const quedan=Object.values(D.situaciones).filter(s=>s.clase==="pista"&&cumple(st,s)&&!st.caso.pistas.includes(s.id));
   // Una o dos pistas por partida.
@@ -164,8 +166,8 @@ function siguiente(st){
     const s=D.situaciones[alterna&&st.recuerdos.includes(alterna.si)&&alterna.rondas[ronda]||rondas[ronda]];
     return mensaje(st,s,st.duelo.reglas.jefe,null);
   }
-  // Lo seguro deja de tocar si ya no cuadra (Dani se ha ido a otra empresa).
-  st.agenda=st.agenda.filter(a=>!a.segura||cumple(st,D.situaciones[a.id]));
+  // Lo seguro, y las continuaciones con condiciones, dejan de tocar si ya no cuadran (Dani se ha ido, o ya le has ascendido).
+  st.agenda=st.agenda.filter(a=>{const s=D.situaciones[a.id];return !(a.segura||s.clase==="seguimiento"&&s.si.length)||cumple(st,s)});
   const toca=st.agenda.findIndex(a=>a.dia<st.dia||(a.dia===st.dia&&st.hoy>=a.tras));
   // Quien te examina se hace ver: un mensaje suyo pasa por delante de las historias que pueden esperar.
   if(st.tratados<ANTES&&st.sinVer>=CADA&&st.ultimoJefe!==st.examina&&st.hoy<POR_DIA&&!(toca>=0&&st.agenda[toca].seguido)){
@@ -199,9 +201,9 @@ function mensaje(st,s,quien,dicho){
   if(!s.clase){st.ultimas.push(s.id);if(st.ultimas.length>8)st.ultimas.shift()}
   st.ultimoJefe=quien;
   if(D.sospechosos.some(x=>x.nombre===quien)&&!st.caso.conocidos.includes(quien))st.caso.conocidos.push(quien);
-  const {luego,rol,alias,grupo}=D.personajes[quien];
+  const {luego,rol,alias,grupo}=D.personajes[quien],ya=luego&&st.recuerdos.includes(luego.si)?luego:null;
   const rs=s.clase==="acusa"?acusados(st,s.respuestas):cuatro(st,s.respuestas);
-  const msg={tipo:"mensaje",id:s.id,clase:s.clase,quien,grupo,nombre:alias&&!st.recuerdos.includes(alias.si)?alias.nombre:quien,rol:luego&&st.recuerdos.includes(luego.si)?luego.rol:rol,texto:cita(st,azar((s.versiones?.[quien]||s.variantes).filter(t=>t!==dicho))),
+  const msg={tipo:"mensaje",id:s.id,clase:s.clase,quien,grupo,nombre:alias&&!st.recuerdos.includes(alias.si)?alias.nombre:ya?.nombre||quien,rol:ya?ya.rol:rol,texto:cita(st,azar((s.versiones?.[quien]||s.variantes).filter(t=>t!==dicho))),
     opciones:rs.map(r=>repite(st,r)?{...valora(r,quien),m:-1,p:0,total:-1,reaccion:"😐",replica:st.duelo.reglas.repetida}:valora(r,quien)),
     segundos:st.duelo?st.duelo.reglas.segundos:0};
   if(st.recuerdos.includes("boti_activo")&&!st.boti&&!s.clase&&quien!=="Boti"&&Math.random()<.5)contestaBoti(st,msg);
@@ -256,7 +258,7 @@ function responde(st,msg,r){
   apunta(st,msg,r);
   if(r.final){acaba(st,r.final,hechos);return hechos}
   if(r.quita)quitaAviso(st,hechos);
-  if(r.aviso||r.total<=-PACIENCIA[st.rango]){aviso(st,msg.quien,"respuesta",hechos);if(st.fin)return hechos}
+  if(r.aviso||r.total<=-PACIENCIA[st.rango]){aviso(st,msg.quien,msg.quien==="Marta"?"marta":"respuesta",hechos,msg.nombre);if(st.fin)return hechos}
   mueve(st,r.total>=3?2:r.total>0?1:r.total<0?-1:0,hechos);
   return hechos;
 }
@@ -350,9 +352,9 @@ const deQuien=n=>D.personajes[n]?.grupo?"todo el grupo":COMUNES[n]||n;
 const contrae=t=>t.replace(/\ba el /g,"al ").replace(/\bde el /g,"del ");
 // Pone el nombre en el texto, con mayúscula si empieza la frase.
 const conNombre=(t,n)=>contrae(t.replace(/(^|\. )\{jefe\}/,(_,a)=>a+n[0].toUpperCase()+n.slice(1)).replace("{jefe}",n));
-function aviso(st,quien,motivo,hechos){
+function aviso(st,quien,motivo,hechos,nombre=quien){
   st.avisos++;
-  hechos.push({tipo:"aviso",avisos:st.avisos,texto:quien?conNombre(azar(D.avisos[motivo]),deQuien(quien)):azar(D.avisos[motivo])});
+  hechos.push({tipo:"aviso",avisos:st.avisos,texto:quien?conNombre(azar(D.avisos[motivo]),deQuien(nombre)):azar(D.avisos[motivo])});
   if(st.avisos<MAX_AVISOS)return;
   acaba(st,carta(st,quien,motivo),hechos);
 }

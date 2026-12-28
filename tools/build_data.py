@@ -84,7 +84,8 @@ def main():
             "grupo": p["Grupo"] == "sí",
             # Cómo sale hasta que se recuerda algo (Rosa, hasta que le preguntas el nombre)
             "alias": dict(zip(("si", "nombre"), p["Sin nombre"].split(": ", 1))) if p["Sin nombre"] else None,
-            "luego": dict(zip(("si", "rol"), p["Luego"].split(": ", 1))) if p["Luego"] else None,
+            # Cómo pasa a salir después: «recuerdo: cargo nuevo», y con « | » el nombre nuevo (el becario nuevo, Unai)
+            "luego": dict(zip(("si", "rol", "nombre"), re.split(r": | \| ", p["Luego"], maxsplit=2))) if p["Luego"] else None,
         }
 
     respuestas = leer("respuestas.csv")
@@ -268,7 +269,7 @@ def main():
         if f["si"] not in recuerdos:
             errores.append(f"memoria.csv: ninguna respuesta recuerda '{f['si']}'")
 
-    avisos = {"respuesta": [], "dia": [], "duelo": []}
+    avisos = {"respuesta": [], "dia": [], "duelo": [], "marta": []}
     for a in leer("avisos.csv"):
         if a["Motivo"] not in avisos:
             errores.append(f"avisos.csv: motivo desconocido '{a['Motivo']}'")

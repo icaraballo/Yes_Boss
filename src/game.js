@@ -92,10 +92,10 @@ function recupera(){
 }
 
 // ---------- Piezas ----------
-function avatar(n){return `<div class="av" style="background:${(D.personajes[n]||{}).color||"var(--acc)"}">${esc(ini(n))}</div>`}
+function avatar(n,nombre=n){return `<div class="av" style="background:${(D.personajes[n]||{}).color||"var(--acc)"}">${esc(ini(nombre))}</div>`}
 function add(html){const f=$("feed");f.insertAdjacentHTML("beforeend",html);while(f.children.length>60)f.firstElementChild.remove();f.scrollTop=f.scrollHeight;return f.lastElementChild}
 function sys(t,cls=""){apunta("s",t,cls);add(`<div class="sys ${cls}">${esc(t)}</div>`)}
-function burbuja(n,t,nombre=n){apunta("b",n,t,nombre);return add(`<div class="msg">${avatar(n)}<div><div class="who">${esc(nombre)}</div><div class="bub">${esc(t)}</div></div></div>`)}
+function burbuja(n,t,nombre=n){apunta("b",n,t,nombre);return add(`<div class="msg">${avatar(n,nombre)}<div><div class="who">${esc(nombre)}</div><div class="bub">${esc(t)}</div></div></div>`)}
 // Tu respuesta. La reacción llega un momento después, con reacciona().
 function mia(texto,reaccion){
   const e=["y",texto,""];apunta(...e);
@@ -116,11 +116,12 @@ function tarjetaDia(dia,semana,etiqueta,extra=""){
 const PIEZAS={s:sys,b:burbuja,y:mia,d:tarjetaDia};
 function cabecera(n,rol=D.personajes[n].rol,nombre=n){
   cab=[n,rol,nombre];
-  $("hav").outerHTML=avatar(n).replace('class="av"','class="av" id="hav"');
+  $("hav").outerHTML=avatar(n,nombre).replace('class="av"','class="av" id="hav"');
   $("hname").textContent=nombre;$("hrole").textContent=rol;
 }
 async function escribe(n,t,ms,nombre=n){
-  if(D.personajes[n].grupo)return escribeGrupo(t,ms);
+  // En el grupo, y cuando en un chat contesta otro («Ramírez: ¡Gracias!»), cada trozo dice de quién es.
+  if(D.personajes[n].grupo||D.personajes[t.match(/^([^:]+): /)?.[1]])return escribeGrupo(t,ms);
   $("typing").textContent=`${nombre} está escribiendo…${st.mensajes<4?" (toca el chat para no esperar)":""}`;
   await espera(ms);
   $("typing").textContent="";burbuja(n,t,nombre);
