@@ -36,9 +36,16 @@ function nuevoCaso(antes){
 }
 const temaPista=id=>D.situaciones[id].tema;
 
+// Un caso guardado con otra versión: se quita solo lo que ya no existe; los casos resueltos no se pierden.
+function limpiaCaso(c){
+  if(!c)return null;
+  const hay=id=>D.sospechosos.some(s=>s.id===id),resueltos=c.resueltos.filter(hay);
+  if(!hay(c.culpable))return nuevoCaso({...c,resueltos});
+  return {...c,n:resueltos.length+1,resueltos,pistas:c.pistas.filter(id=>D.situaciones[id]?.tema)};
+}
+
 function empiezaCaso(st,caso){
-  const vale=caso&&D.sospechosos.some(s=>s.id===caso.culpable)&&caso.pistas.every(id=>D.situaciones[id]&&D.situaciones[id].tema);
-  st.caso=vale?caso:nuevoCaso(null);
+  st.caso=limpiaCaso(caso)||nuevoCaso(null);
   const {pistas}=D.sospechosos.find(s=>s.id===st.caso.culpable);
   st.recuerdos.push("es_"+st.caso.culpable,...pistas.map(p=>"caso_"+p));
   if(st.caso.pistas.length>=PISTAS)return convoca(st,2);
@@ -302,6 +309,21 @@ function finDelDia(st){
   return res;
 }
 
-return {D,ESCALONES,NECESITA,MAX_AVISOS,TOPE_BARRA,PISTAS,contrae,temaPista,nuevaPartida,siguiente,responde,diaSemana};
+// La partida a medias, para guardarla: del duelo se guarda el jefe, no sus reglas.
+const congela=st=>({...st,duelo:st.duelo&&{...st.duelo,reglas:st.duelo.reglas.jefe,rondas:undefined}});
+// Devuelve la partida, o null si lo guardado no vale.
+function restaura(g){
+  if(!g||!D.rangos[g.rango]||![g.agenda,g.recuerdos,g.ultimas,g.dichos,g.ausentes].every(Array.isArray))return null;
+  const hay=id=>!!D.situaciones[id];
+  let duelo=null;
+  if(g.duelo){
+    const reglas=D.duelos.find(d=>d.jefe===g.duelo.reglas);
+    if(!reglas||!reglas.rondas.every(hay))return null;
+    duelo={...g.duelo,reglas,rondas:reglas.rondas};
+  }
+  return {...g,duelo,agenda:g.agenda.filter(a=>hay(a.id)),caso:limpiaCaso(g.caso)||nuevoCaso(null)};
+}
+
+return {D,ESCALONES,NECESITA,MAX_AVISOS,TOPE_BARRA,PISTAS,contrae,temaPista,nuevaPartida,siguiente,responde,diaSemana,limpiaCaso,congela,restaura};
 })();
 if(typeof module!=="undefined")module.exports=Motor;

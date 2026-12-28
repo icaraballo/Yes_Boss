@@ -30,7 +30,7 @@ const CLAVE_CASO="yesboss_yogur";
 function leeCaso(){
   try{
     const c=JSON.parse(localStorage.getItem(CLAVE_CASO)),listas=["pistas","resueltos","conocidos","tachados"];
-    return c&&listas.every(k=>Array.isArray(c[k]))?c:null;
+    return c&&listas.every(k=>Array.isArray(c[k]))?Motor.limpiaCaso(c):null;
   }catch{return null}
 }
 function guardaCaso(){
@@ -48,12 +48,55 @@ function pintaCaso(guardado=true){
   $("resueltos").textContent=(c.resueltos.length?`🏅 Casos resueltos: ${c.resueltos.length} (${c.resueltos.map(nombre).join(", ")}). `:"")+(guardado?"":"No se ha podido guardar en tu navegador.");
 }
 
+// ---------- La partida a medias (también en este navegador) ----------
+const CLAVE_PARTIDA="yesboss_partida";
+let diario=[],cab=null,sinGuardar=false; // el chat y su cabecera, para volver a pintarlos al recargar
+const apunta=(...e)=>{diario.push(e);if(diario.length>60)diario.shift()};
+// «pendiente» es lo que hay en pantalla a medio hacer: un mensaje, tu respuesta o el fin del día.
+function guardaPartida(pendiente){
+  try{localStorage.setItem(CLAVE_PARTIDA,JSON.stringify({st:Motor.congela(st),pendiente,diario,cab}))}
+  catch{if(!sinGuardar){sinGuardar=true;sys("No se puede guardar en tu navegador: si recargas, se pierde la partida","bad")}}
+}
+function recupera(){
+  try{
+    const g=JSON.parse(localStorage.getItem(CLAVE_PARTIDA)),partida=g&&Motor.restaura(g.st);
+    if(!partida||!g.pendiente||!Array.isArray(g.diario))return false;
+    st=partida;st.caso=leeCaso()||st.caso;   // lo que hayas tachado después está en el caso
+    for(const [k,...a] of g.diario)PIEZAS[k]?.(...a);
+    pinta();pintaFinales();guardaCaso();
+    if(D.personajes[g.cab?.[0]])cabecera(...g.cab);
+    pintaBarra(st.duelo?.reglas.barra?st.duelo.barra:null);
+    const p=g.pendiente,m=p.tipo==="respuesta"?p.s:p.tipo==="mensaje"?p:null;
+    if(m&&!(D.situaciones[m.id]&&D.personajes[m.quien]))turno();else sigue(p);
+    return true;
+  }catch{return false}
+}
+
 // ---------- Piezas ----------
 function avatar(n){return `<div class="av" style="background:${(D.personajes[n]||{}).color||"var(--acc)"}">${esc(ini(n))}</div>`}
 function add(html){const f=$("feed");f.insertAdjacentHTML("beforeend",html);while(f.children.length>60)f.firstElementChild.remove();f.scrollTop=f.scrollHeight;return f.lastElementChild}
-function sys(t,cls=""){add(`<div class="sys ${cls}">${esc(t)}</div>`)}
-function burbuja(n,t,nombre=n){return add(`<div class="msg">${avatar(n)}<div><div class="who">${esc(nombre)}</div><div class="bub">${esc(t)}</div></div></div>`)}
+function sys(t,cls=""){apunta("s",t,cls);add(`<div class="sys ${cls}">${esc(t)}</div>`)}
+function burbuja(n,t,nombre=n){apunta("b",n,t,nombre);return add(`<div class="msg">${avatar(n)}<div><div class="who">${esc(nombre)}</div><div class="bub">${esc(t)}</div></div></div>`)}
+// Tu respuesta. La reacción llega un momento después, con reacciona().
+function mia(texto,reaccion){
+  const e=["y",texto,""];apunta(...e);
+  const t=esc(texto),bub=add(`<div class="msg me"><div class="av" style="background:#f2a93b">Tú</div><div><div class="bub">${texto.startsWith("(")?`<i>${t}</i>`:t}</div></div></div>`).querySelector(".bub");
+  const yo=diario[diario.length-1];
+  const reacciona=r=>{
+    yo[2]=r;
+    if(r==="Visto")bub.insertAdjacentHTML("afterend",`<div class="seen">Visto</div>`);
+    else if(r&&r!=="—")bub.insertAdjacentHTML("beforeend",`<span class="reac">${esc(r)}</span>`);
+  };
+  if(reaccion)reacciona(reaccion);
+  return {bub,reacciona};
+}
+function tarjetaDia(dia,semana,etiqueta,extra=""){
+  apunta("d",dia,semana,etiqueta);
+  return add(`<div class="day"><h3>Fin del día ${dia} · ${esc(semana)}</h3><p>Hoy en la oficina te ven como…</p><div class="tag">${esc(etiqueta)}</div>${extra}</div>`);
+}
+const PIEZAS={s:sys,b:burbuja,y:mia,d:tarjetaDia};
 function cabecera(n,rol=D.personajes[n].rol,nombre=n){
+  cab=[n,rol,nombre];
   $("hav").outerHTML=avatar(n).replace('class="av"','class="av" id="hav"');
   $("hname").textContent=nombre;$("hrole").textContent=rol;
 }
@@ -98,10 +141,14 @@ function pintaBarra(n){
 }
 
 // ---------- La partida ----------
-async function turno(){
+function turno(){
   const s=Motor.siguiente(st);
+  guardaCaso();guardaPartida(s);
+  return sigue(s);
+}
+async function sigue(s){
   if(s.tipo==="dia")return dia(s);
-  guardaCaso();
+  if(s.tipo==="respuesta")return muestra(s);
   cabecera(s.quien,s.rol,s.nombre);
   await escribe(s.quien,s.texto,s.segundos?450:600+Math.random()*500,s.nombre);
   const r=s.boti?await porBoti(s):await elige(s);
@@ -130,18 +177,22 @@ function elige(s){
   });
 }
 
-async function contesta(s,r){
-  const hechos=Motor.responde(st,s,r);
-  guardaCaso();
+// Primero se aplica y se guarda, y luego se enseña: recargar a media animación no la contesta dos veces.
+function contesta(s,r){
+  const p={tipo:"respuesta",s,r,hechos:Motor.responde(st,s,r)};
+  guardaCaso();guardaPartida(p);
+  return muestra(p);
+}
+
+async function muestra({s,r,hechos}){
+  cabecera(s.quien,s.rol,s.nombre);
   if(!r){
     sys("Has tardado demasiado","bad");
     await escribe(s.quien,"¿?",500);
   }else{
-    const t=esc(r.texto);
-    const bub=add(`<div class="msg me"><div class="av" style="background:#f2a93b">Tú</div><div><div class="bub">${r.texto.startsWith("(")?`<i>${t}</i>`:t}</div></div></div>`).querySelector(".bub");
+    const {bub,reacciona}=mia(r.texto);
     await espera(500);
-    if(r.reaccion==="Visto")bub.insertAdjacentHTML("afterend",`<div class="seen">Visto</div>`);
-    else if(r.reaccion&&r.reaccion!=="—")bub.insertAdjacentHTML("beforeend",`<span class="reac">${esc(r.reaccion)}</span>`);
+    reacciona(r.reaccion);
     if(dev)bub.insertAdjacentHTML("afterend",`<div class="dbg">${esc(r.tipo)} · mérito ${fmt(r.m)} · peloteo ${fmt(r.p)}</div>`);
     $("feed").scrollTop=$("feed").scrollHeight;
     await espera(s.segundos?200:600);
@@ -191,7 +242,7 @@ async function cuenta(hechos){
 }
 
 async function dia(d){
-  const el=add(`<div class="day"><h3>Fin del día ${d.dia} · ${esc(d.semana)}</h3><p>Hoy en la oficina te ven como…</p><div class="tag">${esc(d.etiqueta)}</div>${dev?`<p>Día: mérito ${fmt(d.m)} · peloteo ${fmt(d.p)}</p>`:""}</div>`);
+  const el=tarjetaDia(d.dia,d.semana,d.etiqueta,dev?`<p>Día: mérito ${fmt(d.m)} · peloteo ${fmt(d.p)}</p>`:"");
   await cuenta(d.hechos);
   if(st.fin)return;
   const b=document.createElement("button");b.textContent=`Empezar el día ${st.dia}`;
@@ -224,6 +275,7 @@ function final(f){
 function empieza(){
   st=Motor.nuevaPartida(st?st.caso:leeCaso());
   for(const id of ["feed","opts"])$(id).innerHTML="";
+  diario=[];cab=null;
   $("typing").textContent="";$("reloj").hidden=true;pintaBarra(null);
   sys("Día 1 · lunes · Te acabas de incorporar como becario");
   pinta();pintaFinales();guardaCaso();turno();
@@ -231,6 +283,13 @@ function empieza(){
 
 $("ppl").innerHTML=Object.entries(D.personajes).filter(([,p])=>!p.grupo).map(([n,p])=>`<span title="${esc(p.rol)}">${esc(p.alias?p.alias.nombre:n)}</span>`).join("");
 $("dev").onclick=()=>{dev=!dev;$("dev").setAttribute("aria-pressed",dev);pinta()};
-$("reset").onclick=empieza;
-empieza();
+// Con una partida a medias, «Reiniciar» pide un segundo toque.
+let seguro;
+function pideReinicio(){
+  const b=$("reset"),vuelve=()=>{clearTimeout(seguro);seguro=0;b.textContent="Reiniciar"};
+  if(seguro||st.fin||!st.mensajes){vuelve();return empieza()}
+  b.textContent="¿Seguro?";seguro=setTimeout(vuelve,3000);
+}
+$("reset").onclick=pideReinicio;
+if(!recupera())empieza();
 }
