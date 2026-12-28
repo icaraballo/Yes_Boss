@@ -1,0 +1,13 @@
+{
+  "appId": "icaraballo.yesboss",
+  "appName": "Yes, boss?",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#5B5FC7"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}

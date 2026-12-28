@@ -17,3 +17,6 @@ node_modules/
 *.keystore
 *.aab
 *.apk
+
+# App de Android: la copia de la web
+app-android/www/
