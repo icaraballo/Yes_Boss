@@ -26,7 +26,7 @@ DEL_MOTOR = {"toca_dani", "toca_raquel", "toca_julian", "toca_tarta", "toca_pila
 DIAS = {"lunes", "martes", "miércoles", "jueves", "viernes"}
 
 # Reacción que se ve según el ánimo del jefe (columna «Ánimo» de por_jefe.csv).
-REACCION = {2: "❤️", 1: "👍", 0: "Visto", -1: "😐", -2: "😮", -3: "😮"}
+REACCION = {2: "❤️", 1: "👍", 0: "Visto", -1: "😐", -2: "😬", -3: "😬"}
 
 # Color del avatar de cada personaje. Uno nuevo sin color sale en gris.
 COLORES = {
@@ -193,6 +193,20 @@ def main():
                 faltan = [j for j in jefes if j not in r["jefes"]]
                 if faltan:
                     errores.append(f"{i} · {r['texto']}: falta en por_jefe.csv {', '.join(faltan)}")
+
+    # 😮 es una sorpresa para bien y 😬, una metedura de pata: que no digan lo contrario que los puntos.
+    for i, s in situaciones.items():
+        for r in s["respuestas"]:
+            for q in jefes if s["quien"] == "Cualquiera" else [s["quien"]]:
+                if q not in personajes:
+                    continue
+                v = r | r["jefes"].get(q, {})
+                puntos = [v["m"] * personajes[q]["xm"], v["p"] * personajes[q]["xp"]]
+                if r["tipo"] == "Borde" and (q == "Marta" or personajes[q]["grupo"]):
+                    puntos = [n * 2 if n < 0 else n for n in puntos]  # como en motor.js, valora()
+                total = round(sum(puntos), 6)
+                if (v["reaccion"] == "😮" and total < 0) or (v["reaccion"] == "😬" and total >= 0):
+                    errores.append(f"{i} · {r['texto']} · {q}: {v['reaccion']} no casa con sus puntos ({total})")
 
     # Cada pista necesita su situación, y cada sospechoso, su respuesta en la acusación.
     con_pista = {c for s in situaciones.values() if s["clase"] == "pista" for c in s["si"]}
