@@ -64,6 +64,8 @@ const CLAVE_PARTIDA="yesboss_partida";
 // Cuántas veces ha salido cada cosa, contando las partidas anteriores: sale primero lo que no has visto.
 const CLAVE_VISTAS="yesboss_vistas";
 function leeVistas(){try{const v=JSON.parse(localStorage.getItem(CLAVE_VISTAS));return v&&typeof v==="object"&&!Array.isArray(v)?v:{}}catch{return {}}}
+// Los finales conseguidos antes de que se contaran también valen como vistos.
+const conFinales=v=>({...Object.fromEntries(leeFinales().map(id=>["fin:"+id,1])),...v});
 let diario=[],cab=null,sinGuardar=false; // el chat y su cabecera, para volver a pintarlos al recargar
 const apunta=(...e)=>{diario.push(e);if(diario.length>60)diario.shift()};
 // «pendiente» es lo que hay en pantalla a medio hacer: un mensaje, tu respuesta o el fin del día.
@@ -78,7 +80,7 @@ function recupera(){
   try{
     const g=JSON.parse(localStorage.getItem(CLAVE_PARTIDA)),partida=g&&Motor.restaura(g.st);
     if(!partida||!g.pendiente||!Array.isArray(g.diario))return false;
-    st=partida;st.caso=leeCaso()||st.caso;   // lo que hayas tachado después está en el caso
+    st=partida;st.vistas=conFinales(st.vistas);st.caso=leeCaso()||st.caso;   // lo que hayas tachado después está en el caso
     for(const [k,...a] of g.diario)PIEZAS[k]?.(...a);
     pinta();pintaFinales();guardaCaso();
     if(D.personajes[g.cab?.[0]])cabecera(...g.cab);
@@ -305,7 +307,7 @@ function final(f){
 }
 
 function empieza(){
-  st=Motor.nuevaPartida(st?st.caso:leeCaso(),st?st.vistas:leeVistas());
+  st=Motor.nuevaPartida(st?st.caso:leeCaso(),conFinales(st?st.vistas:leeVistas()));
   for(const id of ["feed","opts"])$(id).innerHTML="";
   diario=[];cab=null;
   $("typing").textContent="";$("reloj").hidden=true;pintaBarra(null);despacio();

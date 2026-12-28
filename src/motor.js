@@ -12,6 +12,7 @@ const PACIENCIA=[4,3,2.5,2,2];
 const POR_DIA=8;                          // mensajes por día
 const REDONDO=[6,8,9,9,10];                // por rango: mérito y peloteo de un día para «Lo tiene todo controlado»
 const BUEN_DIA=6;                         // con esto de mérito y de peloteo, el día quita un aviso, sea cual sea el cargo
+const MANIA=-1;                           // saldo de respuestas buenas y malas con alguien para que te tenga manía
 const MAX_AVISOS=3;
 const TOPE_BARRA=10;                      // lo máximo que cabe en la barra de un duelo
 // Quien te examina te escribe unas veces antes del duelo, y cómo le contestes lo pone más fácil o más difícil.
@@ -235,6 +236,7 @@ function valora(r,quien){
 function responde(st,msg,r){
   const hechos=[];
   if(st.duelo){if(r){recuerda(st,r.recuerda);apunta(st,msg,r);const p=palabra(st,r);if(p)st.duelo.dichas.push(p);st.enDuelos=(st.enDuelos||0)+1}respondeDuelo(st,msg,r,hechos);return hechos}
+  if(!msg.boti)(st.saldo=st.saldo||{})[msg.quien]=(st.saldo[msg.quien]||0)+Math.sign(r.total);
   st.m+=r.m;st.p+=r.p;st.hoyM+=r.m;st.hoyP+=r.p;st.mensajes++;st.hoy++;
   st.tipos[r.tipo]=(st.tipos[r.tipo]||0)+1;
   if(msg.quien===st.examina){
@@ -352,9 +354,20 @@ function aviso(st,quien,motivo,hechos){
   st.avisos++;
   hechos.push({tipo:"aviso",avisos:st.avisos,texto:quien?conNombre(azar(D.avisos[motivo]),deQuien(quien)):azar(D.avisos[motivo])});
   if(st.avisos<MAX_AVISOS)return;
-  const suyo=quien&&Object.keys(D.finales).find(id=>D.finales[id].clase==="despido"&&D.finales[id].jefe===quien);
-  const n=t=>st.tipos[t]||0;
-  acaba(st,suyo||(n("Borde")>=n("Pelota")&&n("Borde")>=n("Neutro")?"d_borde":n("Pelota")>=n("Neutro")?"d_pelota":"d_gris"),hechos);
+  acaba(st,carta(st,quien,motivo),hechos);
+}
+
+// Qué carta de despido te toca.
+function carta(st,quien,motivo){
+  const n=t=>st.tipos[t]||0,suya=q=>Object.keys(D.finales).find(id=>D.finales[id].clase==="despido"&&D.finales[id].jefe===q);
+  // Si lo que más has hecho es no mojarte, nadie recuerda tu nombre.
+  if(["Profesional","Mixto","Pelota","Borde"].every(t=>n("Neutro")>n(t)))return "d_gris";
+  // Si te echa un duelo, firma tu examinador o alguien que te tenga manía: antes, quien aún no te haya despedido.
+  if(motivo==="duelo"){
+    const mania=Object.keys(st.saldo||{}).filter(q=>q!==quien&&st.saldo[q]<=MANIA&&suya(q));
+    quien=azar(menosVistas(st,[quien,...mania],q=>st.vistas["fin:"+suya(q)]||0));
+  }
+  return quien&&suya(quien)||(n("Borde")>=n("Pelota")?"d_borde":"d_pelota");
 }
 
 function acaba(st,id,hechos){
@@ -362,6 +375,7 @@ function acaba(st,id,hechos){
   const coda=D.finales[id].clase==="coda"?" "+D.finales[id].texto:"";
   if(coda)id=(st.tipos.Pelota||0)>(st.tipos.Profesional||0)?"pelota":"currante";
   const cuentan=D.memoria.filter(f=>st.recuerdos.includes(f.si)).slice(0,SE_CUENTAN).map(f=>f.texto);
+  st.vistas["fin:"+id]=(st.vistas["fin:"+id]||0)+1;
   st.fin=id;hechos.push({tipo:"fin",id,...D.finales[id],texto:D.finales[id].texto+coda,cuentan});
 }
 
