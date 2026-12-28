@@ -233,6 +233,15 @@ def main():
         if r["final"] and r["final"] not in finales:
             errores.append(f"{r['texto']}: final desconocido '{r['final']}'")
 
+    if not any(s["clase"] == "epilogo" and not s["si"] for s in situaciones.values()):
+        errores.append("Falta un último mensaje (epilogo) sin condiciones, para cuando no se cumple ninguna")
+
+    # Lo que se cuenta de ti al acabar. El orden de las filas es la preferencia.
+    memoria = [{"si": f["Recuerdo"], "texto": f["Texto"]} for f in leer("memoria.csv")]
+    for f in memoria:
+        if f["si"] not in recuerdos:
+            errores.append(f"memoria.csv: ninguna respuesta recuerda '{f['si']}'")
+
     avisos = {"respuesta": [], "dia": [], "duelo": []}
     for a in leer("avisos.csv"):
         if a["Motivo"] not in avisos:
@@ -249,7 +258,7 @@ def main():
         sys.exit(1)
 
     datos = {"rangos": RANGOS, "personajes": personajes, "jefes": jefes, "situaciones": situaciones,
-             "duelos": duelos, "sospechosos": sospechosos, "avisos": avisos, "finales": finales}
+             "duelos": duelos, "sospechosos": sospechosos, "avisos": avisos, "finales": finales, "memoria": memoria}
     js = "// Generado por tools/build_data.py a partir de data/*.csv. No editar a mano.\n"
     js += f"const DATOS={json.dumps(datos, ensure_ascii=False, separators=(',', ':'))};\n"
     js += "if(typeof module!==\"undefined\")module.exports=DATOS;\n"

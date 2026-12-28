@@ -9,7 +9,18 @@ const MARTA="Marta";
 let st,dev=false;
 
 // Espera ms; si entretanto ha empezado otra partida, lo que venía detrás no llega a ocurrir.
-const espera=ms=>{const esta=st;return new Promise(ok=>setTimeout(()=>{if(st===esta)ok()},ms))};
+// Tocar el chat salta las esperas hasta las siguientes respuestas (o hasta el siguiente despacio()).
+let rapido=false,salta=null,elegida=0;
+const despacio=()=>{rapido=false};
+const espera=ms=>{const esta=st;return new Promise(ok=>{
+  const sigue=()=>{clearTimeout(reloj);if(salta===sigue)salta=null;if(st===esta)ok()},reloj=setTimeout(sigue,rapido?0:ms);
+  salta=sigue;
+})};
+const PULSO=350; // un segundo toque sin querer no cuenta
+function acelera(e){
+  if(!salta||e.target.closest("button")||Date.now()-elegida<PULSO)return;
+  rapido=true;salta();
+}
 
 // ---------- Finales conseguidos (en este navegador) ----------
 const CLAVE="yesboss_finales";
@@ -102,7 +113,7 @@ function cabecera(n,rol=D.personajes[n].rol,nombre=n){
 }
 async function escribe(n,t,ms,nombre=n){
   if(D.personajes[n].grupo)return escribeGrupo(t,ms);
-  $("typing").textContent=`${nombre} está escribiendo…`;
+  $("typing").textContent=`${nombre} está escribiendo…${st.mensajes<4?" (toca el chat para no esperar)":""}`;
   await espera(ms);
   $("typing").textContent="";burbuja(n,t,nombre);
 }
@@ -122,11 +133,11 @@ function pinta(){
   let h="";
   if(!alto)h=`<div class="st done" style="height:100%"><div class="me"></div></div>`;
   else for(let i=0;i<=alto;i++){const cls=i===0||i<=st.escalon?"done":(i===alto?"land":"");h+=`<div class="st ${cls}" style="height:${8+92*i/alto}%">${i===st.escalon?'<div class="me"></div>':""}</div>`}
-  $("stairs").innerHTML=h;
+  $("stairs").innerHTML=h;$("stmini").innerHTML=h;
   $("ladder").innerHTML=D.rangos.map((r,i)=>`<span class="${i===st.rango?"on":""}">${esc(r)}</span>`).join("");
   const nec=NECESITA(st.rango);
   for(const k of ["m","p"]){
-    $(k+"fi").style.width=Math.max(0,Math.min(100,st[k]/nec[k]*100))+"%";
+    for(const id of [k+"fi",k+"mini"])$(id).style.width=Math.max(0,Math.min(100,st[k]/nec[k]*100))+"%";
     $(k+"txt").textContent=dev?`${fmt(st[k])} / ${nec[k]}`:"";
   }
   const s=$("sobres");
@@ -165,16 +176,24 @@ async function porBoti(s){
 // Enseña las cuatro respuestas y espera. En un duelo con reloj devuelve null si se acaba el tiempo.
 function elige(s){
   return new Promise(ok=>{
-    const o=$("opts"),esta=st;let hecho=false,crono;
-    const fin=r=>{if(hecho||st!==esta)return;hecho=true;clearTimeout(crono);$("reloj").hidden=true;o.innerHTML="";ok(r)};
+    const o=$("opts"),esta=st,desde=rapido?Date.now():0;let hecho=false,crono;
+    despacio();
+    const fin=r=>{
+      if(hecho||st!==esta||r&&Date.now()-desde<PULSO)return; // salen bajo el dedo de quien venía acelerando
+      hecho=true;elegida=Date.now();crono?.cancel();document.removeEventListener("visibilitychange",pausa);
+      $("reloj").hidden=true;o.innerHTML="";ok(r);
+    };
+    // El reloj es la propia animación de la barra: fuera de la pantalla se para.
+    const pausa=()=>{if(st!==esta)document.removeEventListener("visibilitychange",pausa);else if(document.hidden)crono.pause();else crono.play()};
     o.innerHTML=s.opciones.map((r,i)=>`<button data-i="${i}">${esc(r.texto)}${dev?`<small>${esc(r.tipo)} · mérito ${fmt(r.m)} · peloteo ${fmt(r.p)}</small>`:""}</button>`).join("");
     o.querySelectorAll("button").forEach(b=>b.onclick=()=>fin(s.opciones[+b.dataset.i]));
     const barra=$("reloj");barra.hidden=!s.segundos;
     $("feed").scrollTop=$("feed").scrollHeight; // las respuestas encogen el chat: que se siga viendo la pregunta
     if(!s.segundos)return;
     barra.firstElementChild.replaceWith(document.createElement("i"));
-    barra.firstElementChild.animate([{width:"100%"},{width:"0%"}],{duration:s.segundos*1000,fill:"forwards"});
-    crono=setTimeout(()=>fin(null),s.segundos*1000);
+    crono=barra.firstElementChild.animate([{width:"100%"},{width:"0%"}],{duration:s.segundos*1000,fill:"forwards"});
+    crono.onfinish=()=>fin(null);
+    document.addEventListener("visibilitychange",pausa);if(document.hidden)pausa();
   });
 }
 
@@ -229,11 +248,12 @@ async function cuenta(hechos){
     else if(h.tipo==="casoFallo")sys("🥄 El caso del yogur sigue abierto. Con el lío se ha perdido una pista","bad");
     else if(h.tipo==="quitaAviso")sys("RRHH rompe uno de tus avisos ✂️");
     else if(h.tipo==="duelo"){
-      await espera(700);cabecera(h.quien);
+      // Aquí cada toque salta una sola espera: las reglas hay que leerlas, y detrás puede venir un reloj.
+      despacio();await espera(700);despacio();cabecera(h.quien);
       sys(h.barra?`⚔️ Duelo por el ascenso contra ${h.quien}: que la barra de entusiasmo aguante ${h.rondas} mensajes. Baja sola, y cada vez más`:h.reinicia?`⚔️ Duelo por el ascenso contra ${h.quien}: ${h.rondas} respuestas seguidas sin un fallo. Tienes ${h.reinicia} intentos`:`⚔️ Duelo por el ascenso contra ${h.quien}: ${h.aciertos} aciertos de ${h.rondas}${st.duelo.reglas.segundos?`, con ${st.duelo.reglas.segundos} segundos por respuesta`:""}`,"up");
       if(h.barra)pintaBarra(h.barra);
-      if(h.previa){await escribe(h.quien,h.previa,900);await espera(900)}
-      await escribe(h.quien,h.texto,900);await espera(h.barra?2500:1500);
+      if(h.previa){await escribe(h.quien,h.previa,900);despacio();await espera(900);despacio()}
+      await escribe(h.quien,h.texto,900);despacio();await espera(h.barra?2500:1500);despacio();
     }
     else if(h.tipo==="finDuelo"){await espera(400);await escribe(h.quien,h.texto,800);pintaBarra(null)}
     else if(h.tipo==="aviso"){
@@ -247,6 +267,7 @@ async function cuenta(hechos){
 }
 
 async function dia(d){
+  despacio();
   const el=tarjetaDia(d.dia,d.semana,d.etiqueta,dev?`<p>Día: mérito ${fmt(d.m)} · peloteo ${fmt(d.p)}</p>`:"");
   await cuenta(d.hechos);
   if(st.fin)return;
@@ -263,7 +284,7 @@ function final(f){
   const peor=st.peor&&st.peor.total<0?st.peor:null;
   const el=add(`<div class="day"><h3>${despido?"Estás en la calle":ESCALONES[st.rango]?"Fin de la partida":"Eres CEO"}</h3>
     <div class="carta"><small>${despido?"Carta de despido":"Expediente"}</small><h4>${esc(f.titulo)}</h4><p>${esc(f.texto)}</p>
-    ${peor?`<p>Tu peor frase, ${esc(Motor.contrae("a "+peor.quien))}: «${esc(peor.texto)}»</p>`:""}<small>${esc(datos)}</small></div>
+    ${peor?`<p>Tu peor frase, ${esc(Motor.contrae("a "+peor.quien))}: «${esc(peor.texto)}»</p>`:""}${f.cuentan?.length?`<small>Lo que se cuenta de ti</small>${f.cuentan.map(c=>`<p>${esc(c)}</p>`).join("")}`:""}<small>${esc(datos)}</small></div>
     ${guardado?"":"<p>No se ha podido guardar este final en tu navegador.</p>"}
     <button class="share">Compartir</button> <button class="again">Volver a empezar</button></div>`);
   el.querySelector(".again").onclick=empieza;
@@ -281,10 +302,10 @@ function empieza(){
   st=Motor.nuevaPartida(st?st.caso:leeCaso());
   for(const id of ["feed","opts"])$(id).innerHTML="";
   diario=[];cab=null;
-  $("typing").textContent="";$("reloj").hidden=true;pintaBarra(null);
+  $("typing").textContent="";$("reloj").hidden=true;pintaBarra(null);despacio();
   sys("Día 1 · lunes · Te acabas de incorporar como becario");
   anunciaExaminador(st.examina);
-  pinta();pintaFinales();guardaCaso();turno();
+  pinta();pintaFinales();guardaCaso();scrollTo(0,0);turno();
 }
 
 $("ppl").innerHTML=Object.entries(D.personajes).filter(([,p])=>!p.grupo).map(([n,p])=>`<span title="${esc(p.rol)}">${esc(p.alias?p.alias.nombre:n)}</span>`).join("");
@@ -297,5 +318,6 @@ function pideReinicio(){
   b.textContent="¿Seguro?";seguro=setTimeout(vuelve,3000);
 }
 $("reset").onclick=pideReinicio;
+$("feed").onclick=$("typing").onclick=acelera;
 if(!recupera())empieza();
 }

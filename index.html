@@ -20,21 +20,31 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </head>
 <body>
 <style>
-.top{background:var(--acc);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top{background:var(--acc);color:#fff;padding:14px 18px;min-height:68px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .top h1{font-size:22px}
 .top small{opacity:.85;font-size:13px}
-.top .sp{flex:1}
-.top button{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:8px 12px;min-height:40px;font-size:14px}
-.top button[aria-pressed=true]{background:#fff;color:var(--acc)}
+.botones{position:absolute;top:14px;right:18px;display:flex;gap:14px}
+.botones button{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:8px 12px;min-height:40px;font-size:14px}
+.botones button[aria-pressed=true]{background:#fff;color:var(--acc)}
+.mini{display:none}
 .wrap{max-width:1180px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}
-@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+/* En el móvil, la escalera y las barras van arriba, y los botones, al final de la página. */
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}
+  .top{flex-wrap:nowrap;gap:12px;padding:10px 14px;min-height:0}.top h1{font-size:17px;white-space:nowrap}.top small{display:none}
+  .botones{position:static;justify-content:center;padding:8px 16px 24px}
+  .botones button{background:var(--panel);color:var(--ink);border-color:var(--line);min-height:44px}.botones button[aria-pressed=true]{background:var(--acc);color:#fff}
+  .mini{flex:1;display:flex;align-items:center;gap:12px;font-size:12px}.mb{flex:1;line-height:1.2}
+  .mb .tr{height:8px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:3px}
+  .mb i{display:block;height:100%;border-radius:4px;transition:width .4s}#mmini{background:#5fe0b7}#pmini{background:#ff9cc0}
+  .mini .stairs{flex:none;width:76px;height:26px;margin:0;gap:1px}
+  .mini .st{border-radius:1px 1px 0 0;background:rgba(255,255,255,.25)}.mini .st.done{background:#fff}.mini .st.land{background:rgba(255,255,255,.5)}
+  .mini .st:only-child{height:5px!important}
+  .mini .st .me{top:-7px;width:9px;height:9px;border-width:1.5px;border-color:var(--acc)}}
 </style>
 <header class="top">
   <h1>Yes, boss?</h1>
   <small>Asciende de becario a CEO contestando mensajes</small>
-  <span class="sp"></span>
-  <button id="dev" aria-pressed="false">Modo diseñador</button>
-  <button id="reset">Reiniciar</button>
+  <div class="mini" aria-hidden="true"><div class="stairs" id="stmini"></div><div class="mb">Mérito<div class="tr"><i id="mmini"></i></div></div><div class="mb">Peloteo<div class="tr"><i id="pmini"></i></div></div></div>
 </header>
 
 <div class="wrap">
@@ -71,7 +81,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .typing{color:var(--mute);font-size:13px;font-style:italic;padding:0 16px 6px;min-height:22px}
 .opts{border-top:1px solid var(--line);padding:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media(max-width:560px){.opts{grid-template-columns:minmax(0,1fr);gap:6px;padding:8px}.opts button{line-height:1.35;padding:8px 12px}
-  .top{padding:8px 12px;gap:8px}.top small{display:none}.top h1{font-size:19px}.top button{padding:6px 8px;font-size:13px}.wrap{padding:8px}.chat{height:calc(100dvh - 74px);min-height:480px}}
+  .wrap{padding:8px}.chat{height:calc(100dvh - 62px);min-height:480px}}
 .opts button{text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:48px;transition:border-color .15s,background .15s}
 .opts button:hover{border-color:var(--acc);background:var(--acc2)}
 .opts button small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
@@ -144,9 +154,13 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   </section>
 </aside>
 </div>
+<div class="botones">
+  <button id="dev" aria-pressed="false">Modo diseñador</button>
+  <button id="reset">Reiniciar</button>
+</div>
 
-<script src="src/data.js?v=0.12"></script>
-<script src="src/motor.js?v=0.12"></script>
-<script src="src/game.js?v=0.12"></script>
+<script src="src/data.js?v=0.13"></script>
+<script src="src/motor.js?v=0.13"></script>
+<script src="src/game.js?v=0.13"></script>
 </body>
 </html>

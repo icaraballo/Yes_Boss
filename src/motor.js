@@ -25,6 +25,7 @@ const SE_PASA=.35;                       // probabilidad de que cada persona «d
 // De cada grupo, en cada partida toca una cosa. Samuel se hace rico una de cada nueve veces.
 const SORTEO=[["toca_dani","toca_raquel"],["toca_julian","toca_tarta"],["toca_pilar","toca_nomina"],
   ["victor_persona","victor_planta"],[...Array(8).fill("samuel_pierde"),"samuel_rico"],["toca_rosa","sin_rosa"],["toca_boti","toca_boti","toca_leche"]];
+const SE_CUENTAN=2;                       // cuántas cosas de las que hiciste salen al acabar
 const DIA_INVISIBLE=20;                   // si al acabar este día no eres CEO, final «invisible»
 const SEMANA=["lunes","martes","miércoles","jueves","viernes"];
 
@@ -298,8 +299,9 @@ function asciende(st,hechos){
   st.recuerdos.push("soy_"+D.rangos[st.rango].toLowerCase());
   hechos.push({tipo:"ascenso",rango:st.rango});
   if(!ESCALONES[st.rango]){
-    // Ya eres CEO: queda un último mensaje, y con él se acaba.
-    st.agenda=Object.values(D.situaciones).filter(s=>s.clase==="epilogo").map(s=>({id:s.id,dia:st.dia,tras:0,seguido:true}));
+    // Ya eres CEO: queda un último mensaje, el que mejor cuadre con lo que hiciste, y con él se acaba.
+    const [s]=Object.values(D.situaciones).filter(s=>s.clase==="epilogo"&&cumple(st,s)).sort((a,b)=>b.si.length-a.si.length);
+    st.agenda=[{id:s.id,dia:st.dia,tras:0,seguido:true}];
     return;
   }
   quitaAviso(st,hechos);
@@ -329,7 +331,8 @@ function acaba(st,id,hechos){
   // Como CEO, el final depende de cómo has contestado más veces, y el último mensaje le pone la coda.
   const coda=D.finales[id].clase==="coda"?" "+D.finales[id].texto:"";
   if(coda)id=(st.tipos.Pelota||0)>(st.tipos.Profesional||0)?"pelota":"currante";
-  st.fin=id;hechos.push({tipo:"fin",id,...D.finales[id],texto:D.finales[id].texto+coda});
+  const cuentan=D.memoria.filter(f=>st.recuerdos.includes(f.si)).slice(0,SE_CUENTAN).map(f=>f.texto);
+  st.fin=id;hechos.push({tipo:"fin",id,...D.finales[id],texto:D.finales[id].texto+coda,cuentan});
 }
 
 function finDelDia(st){
