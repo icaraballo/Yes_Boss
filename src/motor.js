@@ -221,7 +221,12 @@ function contestaBoti(st,msg){
 
 // En el duelo de Victoria cada palabra vacía solo vale una vez.
 const palabra=(st,r)=>st.duelo&&st.duelo.reglas.palabras.find(p=>r.texto.toLowerCase().includes(p));
-const repite=(st,r)=>{const p=palabra(st,r);return !!p&&st.duelo.dichas.includes(p)};
+// Y a Gorka y a Patricia solo les cuela un halago: el peloteo sin nada de mérito, a partir del segundo, es un fallo.
+const halago=r=>r.m<=0&&r.p>0;
+const repite=(st,r)=>{
+  const p=palabra(st,r),d=st.duelo;
+  return !!p&&d.dichas.includes(p)||!!d&&d.reglas.peloteos>0&&halago(r)&&d.halagos>=d.reglas.peloteos;
+};
 
 // Lo que vale una respuesta para quien la recibe.
 function valora(r,quien){
@@ -237,7 +242,7 @@ function valora(r,quien){
 // Aplica la respuesta (null si se ha acabado el tiempo en un duelo) y devuelve lo que ocurre.
 function responde(st,msg,r){
   const hechos=[];
-  if(st.duelo){if(r){recuerda(st,r.recuerda);apunta(st,msg,r);const p=palabra(st,r);if(p)st.duelo.dichas.push(p);st.enDuelos=(st.enDuelos||0)+1}respondeDuelo(st,msg,r,hechos);return hechos}
+  if(st.duelo){if(r){recuerda(st,r.recuerda);apunta(st,msg,r);const p=palabra(st,r);if(p)st.duelo.dichas.push(p);if(halago(r))st.duelo.halagos++;st.enDuelos=(st.enDuelos||0)+1}respondeDuelo(st,msg,r,hechos);return hechos}
   if(!msg.boti)(st.saldo=st.saldo||{})[msg.quien]=(st.saldo[msg.quien]||0)+Math.sign(r.total);
   st.m+=r.m;st.p+=r.p;st.hoyM+=r.m;st.hoyP+=r.p;st.mensajes++;st.hoy++;
   st.tipos[r.tipo]=(st.tipos[r.tipo]||0)+1;
@@ -290,9 +295,9 @@ function mueve(st,delta,hechos){
   if(!st.examina)return asciende(st,hechos);
   if(st.mensajes<st.espera)return;
   const nivel=nivelTrato(st),reglas=reglasDe(st.examina,nivel);
-  st.duelo={reglas,nivel,rondas:reglas.rondas,ronda:0,aciertos:0,barra:reglas.barra,dichas:[],intento:1};
+  st.duelo={reglas,nivel,rondas:reglas.rondas,ronda:0,aciertos:0,barra:reglas.barra,dichas:[],halagos:0,marcas:[],intento:1};
   const d="duelo:"+reglas.jefe;st.vistas[d]=(st.vistas[d]||0)+1;
-  hechos.push({tipo:"duelo",quien:reglas.jefe,previa:(nivel>0?reglas.bien:nivel<0?reglas.mal:"")||"",texto:reglas.entrada,rondas:reglas.rondas.length,aciertos:reglas.aciertos,barra:reglas.barra,reinicia:reglas.reinicia});
+  hechos.push({tipo:"duelo",quien:reglas.jefe,para:reglas.para,previa:(nivel>0?reglas.bien:nivel<0?reglas.mal:"")||"",texto:reglas.entrada,rondas:reglas.rondas.length,aciertos:reglas.aciertos,barra:reglas.barra,reinicia:reglas.reinicia});
 }
 
 function respondeDuelo(st,msg,r,hechos){
@@ -309,16 +314,16 @@ function respondeDuelo(st,msg,r,hechos){
     gana=d.barra>0;
   }else{
     const bien=!!r&&r.total>0;
-    d.ronda++;if(bien)d.aciertos++;
-    hechos.push({tipo:"ronda",bien,aciertos:d.aciertos,ronda:d.ronda,rondas:d.rondas.length});
+    d.ronda++;if(bien)d.aciertos++;d.marcas.push(bien);
+    hechos.push({tipo:"ronda",marcas:[...d.marcas]});
     // Con don Fernando, un fallo es volver a empezar, y no hay intentos infinitos.
     if(!bien&&d.reglas.reinicia){
-      if(d.intento<d.reglas.reinicia){d.intento++;d.ronda=d.aciertos=0;hechos.push({tipo:"reinicio",intento:d.intento,de:d.reglas.reinicia});return}
+      if(d.intento<d.reglas.reinicia){d.intento++;d.ronda=d.aciertos=0;d.marcas=[];hechos.push({tipo:"reinicio",intento:d.intento,de:d.reglas.reinicia});return}
     }else if(d.ronda<d.rondas.length)return;
     gana=d.aciertos>=d.reglas.aciertos;
   }
   st.duelo=null;
-  hechos.push({tipo:"finDuelo",gana,quien:d.reglas.jefe,texto:gana?d.reglas.victoria:d.reglas.derrota});
+  hechos.push({tipo:"finDuelo",gana,quien:d.reglas.jefe,para:d.reglas.para,aciertos:d.aciertos,rondas:d.rondas.length,barra:!!d.reglas.barra,intento:d.reglas.reinicia?d.intento:0,texto:gana?d.reglas.victoria:d.reglas.derrota});
   if(gana)return asciende(st,hechos);
   st.escalon-=2;
   st.espera=st.mensajes+RESPIRO;
@@ -408,7 +413,9 @@ function restaura(g){
   if(g.duelo){
     const reglas=reglasDe(g.duelo.reglas,g.duelo.nivel);
     if(!reglas||!reglas.rondas.every(hay))return null;
-    duelo={...g.duelo,reglas,rondas:reglas.rondas};
+    // Un duelo guardado antes de la 0.21 no trae qué rondas acertaste, solo cuántas.
+    const marcas=Array.from({length:g.duelo.ronda},(_,i)=>i<g.duelo.aciertos);
+    duelo={halagos:0,marcas,...g.duelo,reglas,rondas:reglas.rondas};
   }
   const st={vistas:{},...g,duelo,agenda:g.agenda.filter(a=>hay(a.id)),caso:limpiaCaso(g.caso)||nuevoCaso(null)};
   if(st.examina===undefined)examinador(st);   // partida guardada con la 0.11

@@ -243,6 +243,8 @@ def main():
         barra, cae = num(d["Barra"]), [num(n) for n in d["Cae"].split()]
         if bool(barra) != bool(cae) or (cae and len(cae) != len(rondas)):
             errores.append(f"duelos.csv, {d['Jefe']}: «Cae» necesita un número por ronda ({len(rondas)})")
+        if not d["Cuándo"] or ((d["Palabras"] or d["Peloteos"]) and not d["Repetida"]):
+            errores.append(f"duelos.csv, {d['Jefe']}: falta «Cuándo» o «Repetida»")
         # Rondas distintas si se recuerda algo: «gafas_puestas:DY» usa DY2 en vez de la segunda, y así.
         si, _, pre = d["Alterna"].partition(":")
         alterna = {"si": si, "rondas": [f"{pre}{n}" if situaciones.get(f"{pre}{n}", {}).get("clase") == "alterna" else None
@@ -252,7 +254,8 @@ def main():
         duelos.append({"alterna": alterna, "reinicia": int(d["Reinicia"] or 0), "barra": barra, "cae": cae, "palabras": d["Palabras"].split(), "repetida": d["Repetida"],
                        "jefe": d["Jefe"], "para": RANGOS.index(d["Para"]), "segundos": int(d["Segundos"] or 0),
                        "aciertos": int(d["Aciertos"]), "entrada": d["Entrada"], "victoria": d["Victoria"],
-                       "derrota": d["Derrota"], "bien": d.get("Bien", ""), "mal": d.get("Mal", ""), "rondas": rondas})
+                       "derrota": d["Derrota"], "bien": d.get("Bien", ""), "mal": d.get("Mal", ""), "rondas": rondas,
+                       "peloteos": int(d["Peloteos"] or 0), "cuando": d["Cuándo"], "pista": d["Pista"]})
 
     finales = {f["ID"]: {"clase": f["Clase"], "jefe": f["Jefe"], "titulo": f["Título"], "texto": f["Texto"]}
                for f in leer("finales.csv")}

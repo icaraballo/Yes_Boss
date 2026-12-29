@@ -84,7 +84,9 @@ function recupera(){
     for(const [k,...a] of g.diario)PIEZAS[k]?.(...a);
     pinta();pintaFinales();guardaCaso();
     if(D.personajes[g.cab?.[0]])cabecera(...g.cab);
-    pintaBarra(st.duelo?.reglas.barra?st.duelo.barra:null);
+    // Si se recargó con la convocatoria delante, el duelo aún no ha empezado para quien juega.
+    const dentro=!!st.duelo&&!g.pendiente.hechos?.some(h=>h.tipo==="duelo");
+    pintaDuelo(dentro?st.duelo:null);pintaBarra(dentro&&st.duelo.reglas.barra?st.duelo.barra:null);
     const p=g.pendiente,m=p.tipo==="respuesta"?p.s:p.tipo==="mensaje"?p:null;
     if(m&&!(D.situaciones[m.id]&&D.personajes[m.quien]))turno();else sigue(p);
     return true;
@@ -113,7 +115,45 @@ function tarjetaDia(dia,semana,etiqueta,extra=""){
   apunta("d",dia,semana,etiqueta);
   return add(`<div class="day"><h3>Fin del día ${dia} · ${esc(semana)}</h3><p>Hoy en la oficina te ven como…</p><div class="tag">${esc(etiqueta)}</div>${extra}</div>`);
 }
-const PIEZAS={s:sys,b:burbuja,y:mia,d:tarjetaDia};
+// La convocatoria con la que empieza un duelo y el acta con la que acaba. filas=[[qué, valor], …]
+function reunion(cabeza,titulo,filas,mal=false){
+  apunta("r",cabeza,titulo,filas,mal);
+  return add(`<div class="conv ${mal?"mal":""}"><header>${esc(cabeza)}</header><h3>${esc(titulo)}</h3><dl>${filas.map(([q,v])=>`<dt>${esc(q)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div>`);
+}
+function convocatoria(h){
+  const {reglas}=st.duelo,seg=reglas.segundos?`, ${reglas.segundos} segundos cada uno`:"";
+  return reunion(`${h.quien} te ha convocado a una reunión`,`Duelo por el ascenso a ${D.rangos[h.para]}`,[
+    ["Cuándo",reglas.cuando],["Dura",`${h.rondas} mensajes${seg}`],
+    ["Apruebas",h.barra?"Si la barra de entusiasmo aguanta. Baja sola, y cada vez más":h.reinicia?`Sin un solo fallo. Tienes ${h.reinicia} intentos`:`Con ${h.aciertos} aciertos`],
+    ...(reglas.pista?[["Pista",reglas.pista]]:[])]);
+}
+function acta(h,despedido){
+  return reunion("Acta de la reunión",`Ascenso ${h.gana?"aprobado":"denegado"}`,[
+    h.barra?["Entusiasmo",h.gana?"Ha aguantado":"Se ha acabado"]:h.intento?["Intentos",h.intento]:["Aciertos",`${h.aciertos} de ${h.rondas}`],
+    ["Acuerdos",h.gana?`Ahora eres ${D.rangos[h.para]}`:despedido?"Un aviso, y es el último":"Un aviso, y bajas dos escalones"],
+    ["Asistentes",`${h.quien} y tú`]],!h.gana);
+}
+// El botón no se guarda con el chat: al recargar, la convocatoria vuelve a salir entera.
+function unirse(el){
+  const esta=st;
+  return new Promise(ok=>{
+    const b=document.createElement("button");b.textContent="Unirse";el.append(b);$("feed").scrollTop=$("feed").scrollHeight;
+    b.onclick=()=>{if(st===esta){b.remove();elegida=Date.now();ok()}};
+  });
+}
+// Mientras dura el duelo, su cabecera tapa la del chat. Con null vuelve la normal.
+let enDuelo=null;
+function pintaDuelo(d){
+  enDuelo=d;$("reu").hidden=!d;$("chead").hidden=!!d;if(!d)return;
+  const {jefe,pista,aciertos,reinicia,barra}=d.reglas,n=d.rondas.length,van=d.marcas.filter(Boolean).length,faltan=aciertos-van;
+  $("reuquien").textContent=`Reunión con ${jefe}`;
+  $("reufalta").textContent=barra?`${Math.min(n,d.ronda+1)} de ${n}`:reinicia?`Intento ${d.intento} de ${reinicia}`:faltan>1?`Faltan ${faltan} ✔`:faltan===1?"Falta 1 ✔":"Ya lo tienes";
+  $("reupista").textContent=pista;$("reupista").hidden=!pista;
+  const c=$("casillas");c.hidden=!!barra;
+  c.setAttribute("aria-label",`${van} aciertos en ${d.marcas.length} de ${n}`);
+  c.innerHTML=d.rondas.map((_,i)=>i<d.marcas.length?`<span class="${d.marcas[i]?"si":"no"}">${d.marcas[i]?"✔":"✘"}</span>`:`<span class="${i===d.marcas.length?"ya":""}">${i+1}</span>`).join("");
+}
+const PIEZAS={s:sys,b:burbuja,y:mia,d:tarjetaDia,r:reunion};
 function cabecera(n,rol=D.personajes[n].rol,nombre=n){
   cab=[n,rol,nombre];
   $("hav").outerHTML=avatar(n,nombre).replace('class="av"','class="av" id="hav"');
@@ -243,12 +283,16 @@ async function cuenta(hechos){
   for(const h of hechos){
     if(h.tipo==="baja")sys("Bajas un escalón","bad");
     else if(h.tipo==="rellano")sys(RELLANO[h.falta]);
-    else if(h.tipo==="ascenso")sys(`¡Ascenso! Ahora eres ${D.rangos[h.rango]}`,"up");
+    else if(h.tipo==="ascenso"){if(!hechos.some(x=>x.tipo==="finDuelo"))sys(`¡Ascenso! Ahora eres ${D.rangos[h.rango]}`,"up")} // tras un duelo lo dice el acta
     else if(h.tipo==="examinador")anunciaExaminador(h.quien);
     else if(h.tipo==="respiro")sys(`⏳ ${h.quien} no volverá a examinarte hasta dentro de unos mensajes`);
-    else if(h.tipo==="ronda")sys(`${h.bien?"✔":"✘"} ${h.ronda} de ${h.rondas} · aciertos: ${h.aciertos}`,h.bien?"":"bad");
-    else if(h.tipo==="reinicio")sys(`↩️ Vuelta a empezar · intento ${h.intento} de ${h.de}`,"bad");
+    else if(h.tipo==="ronda")pintaDuelo(enDuelo&&{...enDuelo,marcas:h.marcas});
+    else if(h.tipo==="reinicio"){
+      sys(`↩️ Vuelta a empezar · intento ${h.intento} de ${h.de}`,"bad");await espera(700);
+      pintaDuelo(enDuelo&&{...enDuelo,marcas:[],intento:h.intento});
+    }
     else if(h.tipo==="barra"){
+      pintaDuelo(enDuelo&&{...enDuelo,ronda:h.ronda});
       pintaBarra(h.sube);await espera(700);pintaBarra(h.barra);
       sys(h.barra?`${h.ronda} de ${h.rondas} · ${h.barra<=3?"El entusiasmo está por los suelos":"El entusiasmo aguanta"}`:"Se ha acabado el entusiasmo",h.barra>3?"":"bad");
     }
@@ -257,14 +301,18 @@ async function cuenta(hechos){
     else if(h.tipo==="casoFallo")sys("🥄 El caso del yogur sigue abierto. Con el lío se ha perdido una pista","bad");
     else if(h.tipo==="quitaAviso")sys("RRHH rompe uno de tus avisos ✂️");
     else if(h.tipo==="duelo"){
-      // Aquí cada toque salta una sola espera: las reglas hay que leerlas, y detrás puede venir un reloj.
+      // La convocatoria espera a que pulses «Unirse»: las reglas hay que leerlas, y detrás puede venir un reloj.
       despacio();await espera(700);despacio();cabecera(h.quien);
-      sys(h.barra?`⚔️ Duelo por el ascenso contra ${h.quien}: que la barra de entusiasmo aguante ${h.rondas} mensajes. Baja sola, y cada vez más`:h.reinicia?`⚔️ Duelo por el ascenso contra ${h.quien}: ${h.rondas} respuestas seguidas sin un fallo. Tienes ${h.reinicia} intentos`:`⚔️ Duelo por el ascenso contra ${h.quien}: ${h.aciertos} aciertos de ${h.rondas}${st.duelo.reglas.segundos?`, con ${st.duelo.reglas.segundos} segundos por respuesta`:""}`,"up");
-      if(h.barra)pintaBarra(h.barra);
       if(h.previa){await escribe(h.quien,h.previa,900);despacio();await espera(900);despacio()}
-      await escribe(h.quien,h.texto,900);despacio();await espera(h.barra?2500:1500);despacio();
+      await escribe(h.quien,h.texto,900);despacio();await espera(500);
+      await unirse(convocatoria(h));
+      pintaDuelo(st.duelo);
+      if(h.barra)pintaBarra(h.barra);
     }
-    else if(h.tipo==="finDuelo"){await espera(400);await escribe(h.quien,h.texto,800);pintaBarra(null)}
+    else if(h.tipo==="finDuelo"){
+      despacio();await espera(600);await escribe(h.quien,h.texto,800);despacio();await espera(500);
+      acta(h,hechos.some(x=>x.tipo==="fin"));pintaDuelo(null);pintaBarra(null);despacio();await espera(900);
+    }
     else if(h.tipo==="aviso"){
       await espera(800);cabecera(MARTA);
       await escribe(MARTA,h.texto,1000);
@@ -311,7 +359,7 @@ function empieza(){
   st=Motor.nuevaPartida(st?st.caso:leeCaso(),conFinales(st?st.vistas:leeVistas()));
   for(const id of ["feed","opts"])$(id).innerHTML="";
   diario=[];cab=null;
-  $("typing").textContent="";$("reloj").hidden=true;pintaBarra(null);despacio();
+  $("typing").textContent="";$("reloj").hidden=true;pintaDuelo(null);pintaBarra(null);despacio();
   sys("Día 1 · lunes · Te acabas de incorporar como becario");
   anunciaExaminador(st.examina);
   pinta();pintaFinales();guardaCaso();scrollTo(0,0);turno();
