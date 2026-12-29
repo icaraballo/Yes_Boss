@@ -8,6 +8,9 @@
 <link rel="stylesheet" href="letras/letras.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f4fb,#13131c);--panel:light-dark(#fff,#1d1d2a);--ink:light-dark(#1b1b26,#ececf4);--mute:light-dark(#62627a,#a2a2bb);--line:light-dark(#e3e3ee,#2d2d3e);--acc:#5b5fc7;--acc2:light-dark(#e8e9fb,#2b2c55);--me:light-dark(#e8e9fb,#2f3163);--mer:#1f8a70;--pel:#d0487a;--warn:#c4622d}
+/* Los avisos de versión (src/avisos-version.js) con los colores del juego */
+:root{--av-fondo:var(--panel);--av-texto:var(--ink);--av-acento:var(--acc);--av-fuente-titulo:"Inter Tight",Inter,sans-serif;--av-radio:14px;--av-radio-boton:8px;--av-bloqueo-fondo:var(--acc);--av-bloqueo-texto:#fff}
+.av-bloqueo .av-boton{background:#fff;color:var(--acc)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -172,10 +175,12 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <button id="dev" aria-pressed="false">Modo diseñador</button>
   <button id="reset">Reiniciar</button>
 </div>
-<p class="pie">v0.22 · <a href="privacidad.html">Privacidad</a></p>
+<p class="pie">v0.23 · <a href="privacidad.html">Privacidad</a></p>
 
-<script src="src/data.js?v=0.22"></script>
-<script src="src/motor.js?v=0.22"></script>
-<script src="src/game.js?v=0.22"></script>
+<script src="src/avisos-version.js?v=0.23"></script>
+<script src="src/novedades.js?v=0.23"></script>
+<script src="src/data.js?v=0.23"></script>
+<script src="src/motor.js?v=0.23"></script>
+<script src="src/game.js?v=0.23"></script>
 </body>
 </html>
