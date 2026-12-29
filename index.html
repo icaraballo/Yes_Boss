@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Yes, boss?</title>
 <meta name="claude:search" content="Prototipo jugable de un juego de oficina tipo chat de Teams: los jefes te escriben y eliges entre cuatro respuestas para ascender de becario a CEO. Tiene una escalera de rangos, barras ocultas de mérito y peloteo, duelos para ascender, tres avisos antes del despido y varios finales. Parecido a un juego de diálogos o a una novela visual de oficina.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="letras/letras.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f4fb,#13131c);--panel:light-dark(#fff,#1d1d2a);--ink:light-dark(#1b1b26,#ececf4);--mute:light-dark(#62627a,#a2a2bb);--line:light-dark(#e3e3ee,#2d2d3e);--acc:#5b5fc7;--acc2:light-dark(#e8e9fb,#2b2c55);--me:light-dark(#e8e9fb,#2f3163);--mer:#1f8a70;--pel:#d0487a;--warn:#c4622d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -26,6 +25,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .botones{position:absolute;top:14px;right:18px;display:flex;gap:14px}
 .botones button{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:8px 12px;min-height:40px;font-size:14px}
 .botones button[aria-pressed=true]{background:#fff;color:var(--acc)}
+.pie{margin:0;padding:4px 16px 20px;text-align:center;font-size:13px;color:var(--mute)}.pie a{display:inline-block;padding:12px 6px;margin:-12px 0;color:inherit}
 .mini{display:none}
 .wrap{max-width:1180px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}
 /* En el móvil, la escalera y las barras van arriba, y los botones, al final de la página. */
@@ -172,9 +172,10 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <button id="dev" aria-pressed="false">Modo diseñador</button>
   <button id="reset">Reiniciar</button>
 </div>
+<p class="pie">v0.22 · <a href="privacidad.html">Privacidad</a></p>
 
-<script src="src/data.js?v=0.21"></script>
-<script src="src/motor.js?v=0.21"></script>
-<script src="src/game.js?v=0.21"></script>
+<script src="src/data.js?v=0.22"></script>
+<script src="src/motor.js?v=0.22"></script>
+<script src="src/game.js?v=0.22"></script>
 </body>
 </html>
